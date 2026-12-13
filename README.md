@@ -10,7 +10,28 @@
 
 ## About iLock
 
-iLock puts a PIN, a pattern, a password, a knock code or your fingerprint in front of the apps you choose, with Quick Lock, hand-over mode, private notifications and a break-in log. Free, no adverts, no account and no internet permission.
+iLock puts a PIN, a pattern or your fingerprint in front of the apps you choose. It has no internet permission, so your code, your logs and your photos stay on your phone.
+
+### Locking
+
+- **Six ways to unlock:** A 4-digit PIN, a 6-digit PIN, a PIN of any length, a password, a pattern, or a knock code, with fingerprint or face unlock on top.
+- **Locks the moment an app opens:** iLock covers a locked app before any of it can be seen, then asks for your code. A back-up route keeps locking if Android switches the main one off.
+- **A rule for each app:** Lock again on leaving, after one, five or fifteen minutes, or when the screen turns off. Give your bank a stricter rule than your gallery.
+- **A lock screen that fits:** It takes on the colour of the app behind it, with a scrambled keypad, hidden key presses and a hidden pattern line if you want them.
+
+### Everyday
+
+- **Quick Lock widget:** One tap on a home-screen button or a quick-settings tile locks the apps you chose, without opening iLock.
+- **Hand-over mode:** Passing your phone to someone? One switch locks everything except the apps you allow.
+- **Private notifications:** For a locked app, show that something arrived but hide who and what, or hide it altogether and read it in iLock.
+- **Pause and safe hours:** A 15-minute pause, and a time window with no locks, such as overnight at home.
+
+### Protection
+
+- **Wrong tries are logged:** Choose how many wrong tries are allowed, then the waits grow. Every unlock and wrong code is listed with the app and the time.
+- **Intruder photo:** Optionally photograph whoever keeps getting the code wrong. Photos stay inside iLock on the phone.
+- **Harder to remove:** Lock Settings, uninstall prompts and the app stores, and ask Android to refuse to uninstall iLock.
+- **Disguises:** A locked app can pretend to have crashed, with the real lock behind a press and hold. iLock itself can look like a Calculator.
 
 ## Download the iLock APK
 
