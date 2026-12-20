@@ -1,0 +1,29 @@
+iLock Rev 6 (v1.0.6), versionCode 7, package uk.jj.ilock
+3 December 2026 - rebuild after Rev 5 was flagged as harmful and would not open
+
+What was wrong with Rev 4 and Rev 5
+- Both were released without R8 shrinking (26 MB instead of about 3.7 MB).
+- Rev 5 was not a normal Gradle build: it was hand-assembled from separately
+  compiled parts, re-using Rev 4's library dex files.
+- Google Drive's scanner classed the Rev 5 file as malware, and the phone would
+  not open it. Rev 0-3, built normally with R8, were never flagged.
+
+What Rev 6 does
+- One normal Gradle build (./gradlew assembleRelease), R8 shrinking and resource
+  shrinking switched back on, as in Rev 0-3. Do not switch them off again.
+- The unused TorusApps catalogue download code (an internet call in an app that
+  has no internet permission) is removed. The website, More apps, Privacy and
+  Email links are unchanged and still open in the browser.
+- New start-up tests (app/src/test/java/uk/jj/ilock/StartupTest.kt) open the
+  real app in a simulated Android 15: first start (opening screen then
+  welcome), the lock screen for an existing user, every tab, and the lock
+  screen shown over a protected app. Run them before every release:
+  ./gradlew testDebugUnitTest assembleRelease
+- No permissions, features, stored data or settings changed. Same package and
+  signing key, so it installs over Rev 3, 4 or 5 and keeps the PIN and apps.
+
+Build machine notes
+- gradle.properties now gives Gradle 4 GB (the earlier 900 MB limit is why the
+  Rev 4/5 builder could not finish a normal R8 build).
+- Unit tests download Robolectric's Android files from Google's Maven Central
+  mirror (set in app/build.gradle.kts).

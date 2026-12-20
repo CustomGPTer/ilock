@@ -1,0 +1,34 @@
+iLock Rev 5 (v1.0.5), versionCode 6, package uk.jj.ilock
+30 November 2026 — startup hotfix
+
+Reported symptom: Samsung One UI closes iLock immediately on launch.
+Root cause identified in Rev 4: OpeningScreen passed ic_launcher_background
+(an Android XML <shape> with gradient) into Compose painterResource, which
+only supports vector and bitmap drawables. This can throw before the first
+screen is displayed.
+Fix: Draw the same blue-to-graphite gradient directly with a Compose Brush.
+Only the actual vector foreground artwork is passed to the image painter.
+The opening animation, application features, local data and preferences are
+otherwise unchanged. Version code is increased so the signed update can be
+installed over Rev 4 without uninstalling or clearing app data.
+
+Build configuration and signing identity remain as described in REV4_STATUS.txt.
+No device log or physical phone test was available when identifying the issue.
+
+Release verification: Kotlin and the Compose compiler successfully compiled
+the complete updated source with the project's resolved compile classpath.
+Android D8 compiled the application and generated resource classes. The
+package uses the previously verified unchanged library dex archives and
+resource IDs. No duplicate classes, missing prior top-level classes, or
+missing non-iLock classes were found when compared with Rev 4.
+The final APK was assembled with its newly linked version-6 manifest and
+signed with the original iLock release key. Optional ART baseline profiles
+were omitted because the DEX layout changed.
+The APK ZIP, 16 KiB ZIP alignment, v2 signature and package/version verify.
+APK SHA-256: 4dbb660b44021c995f746d5db30bdb22e7618be40ca036cef8a55c666583ae44
+Certificate SHA-256: 7ab2dcb93cb954ee18f1f20868c031d809bc128b2e24ac2fdb1ac1c8f8803ee5
+APK size: 26,639,044 bytes. No internet permission added.
+The full Gradle packaging pipeline could not complete in the available
+memory, so the release was assembled in separate official compiler, D8,
+resource-linking, alignment and signing stages. The normal Gradle source
+project is retained; no physical phone execution or new lint pass claimed.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ILock" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- Android 12+ splash on iLock's own dark background, no white flash. The icon is left to the system so it
+             shows the Calculator icon when iLock is disguised. -->
+        <item name="android:windowSplashScreenBackground">@color/ink</item>
+    </style>
+
+    <style name="Theme.ILock.Lock">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+</resources>

@@ -1,0 +1,43 @@
+iLock Rev 4 (v1.0.4), package uk.jj.ilock, versionCode 5
+30 November 2026
+
+Source for the successfully built and signed Rev 4 release. Device validation
+on a physical Android phone remains outstanding.
+
+The original signing key and signing.properties are required from the existing
+private iLock release pack. They are not included in this source-only archive.
+Do not generate a different signing key for an update.
+
+Build: JDK 21, Gradle 9.9.1, Android Gradle Plugin 9.5.1, Kotlin 2.4.21,
+compileSdk 37, targetSdk 35, minSdk 30. Run ./gradlew testDebugUnitTest assembleRelease.
+Dependencies: Compose BOM 2026.09.00, Core KTX 1.19.1, Activity Compose 1.13.0,
+Fragment KTX 1.8.8, Biometric 1.1.0, Palette KTX 1.0.0, CameraX 1.4.2,
+Material Icons Core 1.7.8 plus 46 licensed vector sources, JUnit 4.13.2.
+AndroidX libraries and bundled icon vectors are Apache-2.0. No unused extended icon pack is bundled.
+
+Changes in this candidate:
+- Recovery draft is activated only after confirmed save; security question can be removed.
+- Versioned password hashing supports existing Rev 3 credentials and migrates them after verification.
+- Atomic credential and selected backup preferences; local log writes are atomic.
+- Monotonic lockout timing within the current boot, wall-clock fallback after reboot.
+- Local privacy summary, record retention, individual deletion, search/date filters and lockout event labels.
+- Optional notification text retention; no additional notification collection.
+- Private authentication screens and optional sensitive clipboard preview. Normal Android copy and paste remain enabled.
+- Password-protected AES-GCM settings backup via Android's file picker. Excludes credentials, logs, images and notification contents.
+- Actual service/permission diagnostics; support and recovery guidance, no change to Android's security restrictions.
+- App list categories, search by package, bulk selection, cleanup of obsolete selections, refreshed icons.
+- Pause presets and live countdown; per-app and global custom relock intervals.
+- Local aggregate usage and network totals; no network interception or transmission.
+- Twelve lock-screen palettes and custom colour, updated opening, icon, graphite palette and adaptive layouts.
+
+Validation: standalone JUnit core suite passed 18/18 tests, including legacy hash migration,
+encrypted backup round-tripping, wrong-password rejection and tamper detection. The Gradle test task
+also passed 18/18 prior to the icon-only dependency adjustment. Debug/release Kotlin compilation,
+assembleRelease, APK archive integrity, 16 KiB ZIP alignment and APK signature verification succeeded.
+APK SHA-256: ee5a56ea2cfac684c403384a72d45490dd2157a2505d0d0ddb1bf159c348cc67
+Certificate SHA-256: 7ab2dcb93cb954ee18f1f20868c031d809bc128b2e24ac2fdb1ac1c8f8803ee5
+APK size: 26,671,537 bytes. Release lint is separately runnable but could not complete in the
+available memory; no successful lint result is claimed. The signed build uses no R8/resource
+shrinking. Device testing on Samsung One UI, Android 17, physical biometrics and notification
+behaviour remains necessary.
+Trusted Wi-Fi/Bluetooth auto-unlock was not added. No new internet permission or stealth capability.

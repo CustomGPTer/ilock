@@ -1,0 +1,6 @@
+This project includes a selection of Material Icons vector sources originally
+distributed in androidx.compose.material:material-icons-extended-android:1.7.8.
+Copyright 2025 The Android Open Source Project. Apache License 2.0.
+The exact upstream source headers are retained. The selection avoids packaging
+thousands of unused icons, and the remaining common icons are supplied by
+androidx.compose.material:material-icons-core:1.7.8.
