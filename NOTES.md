@@ -1,8 +1,8 @@
-iLock 1.0.6: a cleaner, smaller build.
+iLock 1.0.7
 
-- Fully optimised build, about 3.7 MB.
-- Removed unused update code. iLock still has no internet permission; Check for updates opens torusapps.com/ilock/ in your browser.
-- Start-up checks now run on every first screen before each release.
-- No change to your PIN, locked apps, settings or permissions.
+New
+- iLock is now open source under the GNU GPL version 3. Anyone can read the code, check what it does and build it themselves: github.com/CustomGPTer/ilock
+- Settings > About has an "Open source (GPL-3.0)" row that opens the source code and licence.
+- Each release is now checked automatically against the published source, file for file.
 
-Installs over the earlier version and keeps everything.
+Nothing else has changed. Install over your current iLock to keep everything.
