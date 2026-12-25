@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.ui
 
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -147,7 +149,7 @@ fun RowDivider() {
 fun ScreenHeader(title: String, onBack: (() -> Unit)? = null, action: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(start = if (onBack != null) 4.dp else 20.dp, end = 12.dp, top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, Str.t(R.string.back)) }
         }
         Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
         action?.invoke()
@@ -172,7 +174,7 @@ fun ChoiceDialog(title: String, options: List<String>, selected: Int, onPick: (I
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(Str.t(R.string.close)) } },
     )
 }
 
@@ -183,7 +185,7 @@ fun ConfirmDialog(title: String, text: String, confirm: String, onConfirm: () ->
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = { TextButton(onClick = { onConfirm(); onDismiss() }) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(Str.t(R.string.cancel)) } },
     )
 }
 
@@ -194,8 +196,8 @@ fun TimeDialog(title: String, minutes: Int, onPick: (Int) -> Unit, onDismiss: ()
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { TimePicker(state) } },
-        confirmButton = { TextButton(onClick = { onPick(state.hour * 60 + state.minute); onDismiss() }) { Text("Set") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onPick(state.hour * 60 + state.minute); onDismiss() }) { Text(Str.t(R.string.set)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(Str.t(R.string.cancel)) } },
     )
 }
 
@@ -212,7 +214,7 @@ fun AppPickerDialog(title: String, hint: String, initial: Set<String>, onDone: (
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, singleLine = true,
                     leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                    placeholder = { Text("Search apps") },
+                    placeholder = { Text(Str.t(R.string.search_apps)) },
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 )
@@ -232,8 +234,8 @@ fun AppPickerDialog(title: String, hint: String, initial: Set<String>, onDone: (
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("Cancel") }
-                    TextButton(onClick = { onDone(picked); onDismiss() }) { Text("Save (${picked.size})") }
+                    TextButton(onClick = onDismiss) { Text(Str.t(R.string.cancel)) }
+                    TextButton(onClick = { onDone(picked); onDismiss() }) { Text(Str.f(R.string.save, picked.size)) }
                 }
             }
         }
@@ -259,9 +261,17 @@ fun EmptyState(icon: ImageVector, title: String, text: String) {
     }
 }
 
-private val stamp = SimpleDateFormat("d MMM, HH:mm", Locale.UK)
+private var stampFor: Locale? = null
+private var stamp = SimpleDateFormat("d MMM, HH:mm", Locale.UK)
+
+/** Day and month in the order and words of the language being shown. */
+private fun stamp(): SimpleDateFormat {
+    val l = Str.words()
+    if (l != stampFor) { stamp = SimpleDateFormat(Str.t(R.string.date_pattern), l); stampFor = l }
+    return stamp
+}
 private val clock = SimpleDateFormat("HH:mm", Locale.UK)
 
-fun formatStamp(time: Long): String = stamp.format(Date(time))
+fun formatStamp(time: Long): String = stamp().format(Date(time))
 fun formatClock(time: Long): String = clock.format(Date(time))
 fun formatMinutes(m: Int): String = "%02d:%02d".format(m / 60, m % 60)

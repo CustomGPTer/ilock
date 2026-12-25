@@ -3,6 +3,7 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.service
 
+import uk.jj.ilock.Str
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.app.NotificationChannel
@@ -70,12 +71,23 @@ object Guard {
     private fun createChannels() {
         val nm = app.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CH_STATUS, "Protection status", NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) }
+            NotificationChannel(CH_STATUS, Str.t(R.string.protection_status), NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) }
         )
-        nm.createNotificationChannel(NotificationChannel(CH_NEW_APPS, "New app installed", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CH_NEW_APPS, Str.t(R.string.new_app_installed), NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(
-            NotificationChannel(CH_MASKED, "Hidden notification alerts", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CH_MASKED, Str.t(R.string.hidden_notification_alerts), NotificationManager.IMPORTANCE_DEFAULT)
         )
+    }
+
+    /** After another language is picked: the notification channels, the ongoing notification, the widget and the tile. */
+    fun languageChanged() {
+        if (!::app.isInitialized) return
+        createChannels()
+        if (WatchService.running) try {
+            app.getSystemService(NotificationManager::class.java).notify(1, WatchService.notification(app))
+        } catch (_: SecurityException) {
+        }
+        Quick.refresh(app)
     }
 
     private fun registerReceivers() {
@@ -233,10 +245,10 @@ object Guard {
         )
         val n = NotificationCompat.Builder(app, CH_NEW_APPS)
             .setSmallIcon(R.drawable.ic_lock_small)
-            .setContentTitle("Lock $label?")
-            .setContentText("$label was just installed. Tap Lock to protect it with iLock.")
+            .setContentTitle(Str.f(R.string.lock, label))
+            .setContentText(Str.f(R.string.was_just_installed_tap_lock_to, label))
             .setAutoCancel(true)
-            .addAction(0, "Lock", lock)
+            .addAction(0, Str.t(R.string.lock_2), lock)
             .build()
         try {
             app.getSystemService(NotificationManager::class.java).notify(pkg.hashCode(), n)

@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.ui
 
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -89,30 +91,30 @@ fun ActivityTab() {
     fun matches(pkg: String, time: Long, extra: String = "") = (days == 0 || time >= now - days * 86_400_000L) && (query.isBlank() || name(pkg).contains(query, true) || extra.contains(query, true))
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("Activity", action = {
-            IconButton(onClick = { confirmClear = true }) { Icon(Icons.Rounded.DeleteSweep, "Clear this list") }
+        ScreenHeader(Str.t(R.string.tab_activity), action = {
+            IconButton(onClick = { confirmClear = true }) { Icon(Icons.Rounded.DeleteSweep, Str.t(R.string.clear_this_list)) }
         })
-        if (EventLog.fileIssue || NotifLog.fileIssue) Text("Some local records could not be read or saved. Check available device storage.", color = Tone.Amber, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+        if (EventLog.fileIssue || NotifLog.fileIssue) Text(Str.t(R.string.some_local_records_could_not_be), color = Tone.Amber, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(view == 0, { view = 0 }, { Text("Access log") })
-            FilterChip(view == 1, { view = 1 }, { Text("Break-ins") })
-            FilterChip(view == 2, { view = 2 }, { Text("Notifications") })
+            FilterChip(view == 0, { view = 0 }, { Text(Str.t(R.string.access_log)) })
+            FilterChip(view == 1, { view = 1 }, { Text(Str.t(R.string.break_ins)) })
+            FilterChip(view == 2, { view = 2 }, { Text(Str.t(R.string.notifications)) })
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(query, { query = it }, singleLine = true, placeholder = { Text("Search records") }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, modifier = Modifier.weight(1f))
-            TextButton(onClick = { dateFilter = true }) { Text(if (days == 0) "All dates" else "$days days") }
+            OutlinedTextField(query, { query = it }, singleLine = true, placeholder = { Text(Str.t(R.string.search_records)) }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, modifier = Modifier.weight(1f))
+            TextButton(onClick = { dateFilter = true }) { Text(if (days == 0) Str.t(R.string.all_dates) else Str.q(R.plurals.days, days, days)) }
         }
         when (view) {
             0 -> {
                 val events = EventLog.items.filter { it.kind != Event.INTRUDER && matches(it.pkg, it.time) }
-                if (events.isEmpty()) EmptyState(Icons.Rounded.History, "Nothing yet", "Every unlock and every wrong code on a locked app is listed here.")
+                if (events.isEmpty()) EmptyState(Icons.Rounded.History, Str.t(R.string.nothing_yet), Str.t(R.string.every_unlock_and_every_wrong_code))
                 LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(events) { e ->
                         val (icon, tint, text) = when (e.kind) {
-                            Event.FAIL -> Triple(Icons.Rounded.Warning, Tone.Red, "Wrong code on ${name(e.pkg)}")
-                            Event.RECOVERY -> Triple(Icons.Rounded.Key, Tone.Amber, "Recovery used to reset the code")
-                            Event.LOCKOUT -> Triple(Icons.Rounded.Warning, Tone.Amber, "Temporary lockout on ${name(e.pkg)}")
-                            else -> Triple(Icons.Rounded.LockOpen, Tone.Green, "Unlocked ${name(e.pkg)}")
+                            Event.FAIL -> Triple(Icons.Rounded.Warning, Tone.Red, Str.f(R.string.wrong_code_on, name(e.pkg)))
+                            Event.RECOVERY -> Triple(Icons.Rounded.Key, Tone.Amber, Str.t(R.string.recovery_used_to_reset_the_code))
+                            Event.LOCKOUT -> Triple(Icons.Rounded.Warning, Tone.Amber, Str.f(R.string.temporary_lockout_on, name(e.pkg)))
+                            else -> Triple(Icons.Rounded.LockOpen, Tone.Green, Str.f(R.string.unlocked, name(e.pkg)))
                         }
                         Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -122,7 +124,7 @@ fun ActivityTab() {
                                     Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(formatStamp(e.time), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                IconButton(onClick = { deleteEvent = e }) { Icon(Icons.Rounded.Delete, "Delete record") }
+                                IconButton(onClick = { deleteEvent = e }) { Icon(Icons.Rounded.Delete, Str.t(R.string.delete_record)) }
                             }
                         }
                     }
@@ -130,7 +132,7 @@ fun ActivityTab() {
             }
             1 -> {
                 val shots = EventLog.items.filter { it.kind == Event.INTRUDER && matches(it.pkg, it.time) }
-                if (shots.isEmpty()) EmptyState(Icons.Rounded.CameraFront, "No break-in photos", "Turn on the intruder photo in Settings to photograph whoever keeps getting the code wrong.")
+                if (shots.isEmpty()) EmptyState(Icons.Rounded.CameraFront, Str.t(R.string.no_break_in_photos), Str.t(R.string.turn_on_the_intruder_photo_in))
                 LazyVerticalGrid(
                     GridCells.Fixed(2), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -139,7 +141,7 @@ fun ActivityTab() {
                         Column(Modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surface).clickable { photo = e }) {
                             val bmp by androidx.compose.runtime.produceState<ImageBitmap?>(null, e.extra) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { loadPhoto(File(EventLog.photoDir(), e.extra), 4) } }
                             Box(Modifier.fillMaxWidth().aspectRatio(0.8f).background(Color.Black)) {
-                                bmp?.let { Image(it, "Break-in photo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                                bmp?.let { Image(it, Str.t(R.string.break_in_photo), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                             }
                             Column(Modifier.padding(10.dp)) {
                                 Text(name(e.pkg), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -150,7 +152,7 @@ fun ActivityTab() {
                 }
             }
             else -> {
-                if (NotifLog.items.isEmpty()) EmptyState(Icons.Rounded.NotificationsOff, "No hidden notifications", "Set an app's notification privacy to Mask or Hide and what it sends is kept here for you.")
+                if (NotifLog.items.isEmpty()) EmptyState(Icons.Rounded.NotificationsOff, Str.t(R.string.no_hidden_notifications), Str.t(R.string.set_an_apps_notification_privacy_to))
                 LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(NotifLog.items.filter { matches(it.pkg, it.time, if (uk.jj.ilock.data.Store.keepNotificationText) it.title + " " + it.text else "") }) { n ->
                         Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large) {
@@ -164,7 +166,7 @@ fun ActivityTab() {
                                     }
                                     if (uk.jj.ilock.data.Store.keepNotificationText && n.text.isNotEmpty()) Text(n.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
                                 }
-                                IconButton(onClick = { deleteNotif = n }) { Icon(Icons.Rounded.Delete, "Delete record") }
+                                IconButton(onClick = { deleteNotif = n }) { Icon(Icons.Rounded.Delete, Str.t(R.string.delete_record)) }
                             }
                         }
                     }
@@ -173,13 +175,13 @@ fun ActivityTab() {
         }
     }
 
-    if (dateFilter) { val options = listOf(0, 1, 7, 30); ChoiceDialog("Date filter", listOf("All dates", "Last 24 hours", "Last 7 days", "Last 30 days"), options.indexOf(days).coerceAtLeast(0), onPick = { days = options[it] }, onDismiss = { dateFilter = false }) }
-    deleteEvent?.let { record -> ConfirmDialog("Delete record?", "This cannot be undone.", "Delete", onConfirm = { EventLog.remove(record) }, onDismiss = { deleteEvent = null }) }
-    deleteNotif?.let { record -> ConfirmDialog("Delete record?", "This cannot be undone.", "Delete", onConfirm = { NotifLog.remove(record) }, onDismiss = { deleteNotif = null }) }
+    if (dateFilter) { val options = listOf(0, 1, 7, 30); ChoiceDialog(Str.t(R.string.date_filter), listOf(Str.t(R.string.all_dates), Str.t(R.string.last_24_hours), Str.t(R.string.last_7_days), Str.t(R.string.last_30_days)), options.indexOf(days).coerceAtLeast(0), onPick = { days = options[it] }, onDismiss = { dateFilter = false }) }
+    deleteEvent?.let { record -> ConfirmDialog(Str.t(R.string.delete_record_2), Str.t(R.string.this_cannot_be_undone), Str.t(R.string.delete), onConfirm = { EventLog.remove(record) }, onDismiss = { deleteEvent = null }) }
+    deleteNotif?.let { record -> ConfirmDialog(Str.t(R.string.delete_record_2), Str.t(R.string.this_cannot_be_undone), Str.t(R.string.delete), onConfirm = { NotifLog.remove(record) }, onDismiss = { deleteNotif = null }) }
 
     if (confirmClear) {
-        val what = listOf("the access log", "all break-in photos", "the hidden notifications")[view]
-        ConfirmDialog("Clear $what?", "This cannot be undone.", "Clear", onConfirm = {
+        val question = listOf(R.string.clear_access_log, R.string.clear_photos, R.string.clear_notifications)[view]
+        ConfirmDialog(Str.t(question), Str.t(R.string.this_cannot_be_undone), Str.t(R.string.clear), onConfirm = {
             when (view) {
                 0 -> EventLog.removeAll(EventLog.items.filter { it.kind != Event.INTRUDER })
                 1 -> EventLog.removeAll(EventLog.items.filter { it.kind == Event.INTRUDER })
@@ -193,12 +195,12 @@ fun ActivityTab() {
             Column(Modifier.fillMaxSize().background(Color.Black).padding(top = 36.dp, bottom = 24.dp)) {
                 val bmp by androidx.compose.runtime.produceState<ImageBitmap?>(null, e.extra) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { loadPhoto(File(EventLog.photoDir(), e.extra), 2) } }
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    bmp?.let { Image(it, "Break-in photo", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp))) }
+                    bmp?.let { Image(it, Str.t(R.string.break_in_photo), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp))) }
                 }
                 Text("${name(e.pkg)} · ${formatStamp(e.time)}", color = Color.White, modifier = Modifier.padding(16.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { deleteEvent = e; photo = null }) { Text("Delete", color = Tone.Red) }
-                    TextButton(onClick = { photo = null }) { Text("Close", color = Color.White) }
+                    TextButton(onClick = { deleteEvent = e; photo = null }) { Text(Str.t(R.string.delete), color = Tone.Red) }
+                    TextButton(onClick = { photo = null }) { Text(Str.t(R.string.close), color = Color.White) }
                 }
             }
         }

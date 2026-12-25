@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.ui
 
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -57,6 +59,8 @@ object Session {
 }
 
 class MainActivity : FragmentActivity() {
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(base); Str.apply(this) }
+
     private var backupPhrase: String? = null
     private val exportBackup = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val phrase = backupPhrase; backupPhrase = null
@@ -64,8 +68,8 @@ class MainActivity : FragmentActivity() {
             try {
                 val snap = uk.jj.ilock.data.SettingsBackup.snapshot()
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { uk.jj.ilock.data.SettingsBackup.write(this@MainActivity, uri, phrase, snap) }
-                android.widget.Toast.makeText(this@MainActivity, "Encrypted backup saved", android.widget.Toast.LENGTH_LONG).show()
-            } catch (_: Exception) { android.widget.Toast.makeText(this@MainActivity, "Could not save backup", android.widget.Toast.LENGTH_LONG).show() }
+                android.widget.Toast.makeText(this@MainActivity, Str.t(R.string.encrypted_backup_saved), android.widget.Toast.LENGTH_LONG).show()
+            } catch (_: Exception) { android.widget.Toast.makeText(this@MainActivity, Str.t(R.string.could_not_save_backup), android.widget.Toast.LENGTH_LONG).show() }
         }
     }
     private val importBackup = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
@@ -74,8 +78,8 @@ class MainActivity : FragmentActivity() {
             try {
                 val record = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { uk.jj.ilock.data.SettingsBackup.read(this@MainActivity, uri, phrase) }
                 uk.jj.ilock.data.SettingsBackup.restore(record)
-                android.widget.Toast.makeText(this@MainActivity, "Settings restored", android.widget.Toast.LENGTH_LONG).show()
-            } catch (_: Exception) { android.widget.Toast.makeText(this@MainActivity, "Invalid backup, wrong password, or unavailable file", android.widget.Toast.LENGTH_LONG).show() }
+                android.widget.Toast.makeText(this@MainActivity, Str.t(R.string.settings_restored), android.widget.Toast.LENGTH_LONG).show()
+            } catch (_: Exception) { android.widget.Toast.makeText(this@MainActivity, Str.t(R.string.invalid_backup_wrong_password_or_unavailable), android.widget.Toast.LENGTH_LONG).show() }
         }
     }
     fun beginBackup(phrase: String, exporting: Boolean) {
@@ -113,7 +117,7 @@ class MainActivity : FragmentActivity() {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     when {
                         !Store.setupDone -> Onboarding(this@MainActivity) { authed = true }
-                        resetting -> CodeSetupFlow(title = "Choose a new code", onBack = null) { resetting = false }
+                        resetting -> CodeSetupFlow(title = Str.t(R.string.choose_a_new_code), onBack = null) { resetting = false }
                         recovering -> RecoveryPanel(
                             onBack = { recovering = false },
                             onRecovered = {
@@ -129,7 +133,7 @@ class MainActivity : FragmentActivity() {
                                 title = "iLock",
                                 pkg = null,
                                 biometric = Store.biometric && biometricReady(this@MainActivity),
-                                onBiometric = { showBiometric(this@MainActivity, "Unlock iLock") { authed = true } },
+                                onBiometric = { showBiometric(this@MainActivity, Str.t(R.string.unlock_ilock)) { authed = true } },
                                 onForgot = { recovering = true },
                                 onVerified = { authed = true },
                                 onFailed = { f -> ownFail(f.thresholdHit) },
@@ -137,7 +141,7 @@ class MainActivity : FragmentActivity() {
                         }
                         else -> MainShell(this@MainActivity)
                     }
-                    if (opening) uk.jj.ilock.OpeningScreen("iLock", "Privacy by design · Offline protection", Tone.Ink, androidx.compose.ui.graphics.Color.White,
+                    if (opening) uk.jj.ilock.OpeningScreen("iLock", Str.t(R.string.privacy_by_design_offline_protection), Tone.Ink, androidx.compose.ui.graphics.Color.White,
                         Tone.Blue, androidx.compose.ui.graphics.Color(0xFF326BCE), onFinished = { opening = false })
                 }
             }
@@ -213,7 +217,7 @@ fun MainShell(activity: MainActivity) {
         return
     }
     if (sub == "code") {
-        CodeSetupFlow(title = "Change your code", onBack = { sub = "" }) { sub = "" }
+        CodeSetupFlow(title = Str.t(R.string.change_your_code), onBack = { sub = "" }) { sub = "" }
         return
     }
 
@@ -222,12 +226,13 @@ fun MainShell(activity: MainActivity) {
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 val items = listOf(
-                    "Home" to Icons.Rounded.Shield,
-                    "Apps" to Icons.Rounded.Apps,
-                    "Activity" to Icons.Rounded.History,
-                    "Settings" to Icons.Rounded.Settings,
+                    R.string.tab_home to Icons.Rounded.Shield,
+                    R.string.nav_apps to Icons.Rounded.Apps,
+                    R.string.tab_activity to Icons.Rounded.History,
+                    R.string.nav_settings to Icons.Rounded.Settings,
                 )
-                items.forEachIndexed { i, (label, icon) ->
+                items.forEachIndexed { i, (name, icon) ->
+                    val label = Str.t(name)
                     NavigationBarItem(
                         selected = tab == i,
                         onClick = { tab = i },

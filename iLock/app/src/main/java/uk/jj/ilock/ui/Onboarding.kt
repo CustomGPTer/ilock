@@ -3,6 +3,9 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.ui
 
+import uk.jj.ilock.Words
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -86,7 +89,7 @@ fun Onboarding(activity: MainActivity, onFinished: () -> Unit) {
     BackHandler(enabled = step > 0) { step-- }
     when (step) {
         0 -> Welcome { step = 1 }
-        1 -> CodeSetupFlow(title = "Create your code", onBack = { step = 0 }) { step = 2 }
+        1 -> CodeSetupFlow(title = Str.t(R.string.create_your_code), onBack = { step = 0 }) { step = 2 }
         2 -> RecoverySetup(first = true) { step = 3 }
         else -> PermissionList(activity, onboarding = true, onBack = null) {
             Store.setupDone = true
@@ -110,14 +113,14 @@ private fun Welcome(onStart: () -> Unit) {
         ) { Icon(Icons.Rounded.Lock, null, tint = Color.White, modifier = Modifier.size(44.dp)) }
         Spacer(Modifier.height(28.dp))
         Text("iLock", color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.Bold)
-        Text("Your apps. Your code. Nobody else.", color = Color.White.copy(alpha = 0.75f), fontSize = 18.sp)
+        Text(Str.t(R.string.your_apps_your_code_nobody_else), color = Color.White.copy(alpha = 0.75f), fontSize = 18.sp)
         Spacer(Modifier.height(40.dp))
-        Point(Icons.Rounded.Shield, "Locks any app", "PIN, password, pattern, knock code or fingerprint.")
-        Point(Icons.Rounded.CloudOff, "Cannot go online", "iLock has no internet permission. Nothing leaves this phone.")
-        Point(Icons.Rounded.VisibilityOff, "No adverts, ever", "No ads, no premium tier, no tracking.")
+        Point(Icons.Rounded.Shield, Str.t(R.string.locks_any_app), Str.t(R.string.pin_password_pattern_knock_code_or))
+        Point(Icons.Rounded.CloudOff, Str.t(R.string.cannot_go_online), Str.t(R.string.ilock_has_no_internet_permission_nothing))
+        Point(Icons.Rounded.VisibilityOff, Str.t(R.string.no_adverts_ever), Str.t(R.string.no_ads_no_premium_tier_no))
         Spacer(Modifier.weight(1f))
         Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(18.dp)) {
-            Text("Get started", fontSize = 17.sp)
+            Text(Str.t(R.string.get_started), fontSize = 17.sp)
         }
         Spacer(Modifier.height(12.dp))
     }
@@ -137,15 +140,18 @@ private fun Point(icon: ImageVector, title: String, text: String) {
     }
 }
 
-private class Method(val label: String, val hint: String, val icon: ImageVector, val type: Int, val length: Int)
+private class Method(val name: Int, val about: Int, val set: Int, val icon: ImageVector, val type: Int, val length: Int) {
+    val label: String get() = Str.t(name)
+    val hint: String get() = Str.t(about)
+}
 
 private val METHODS = listOf(
-    Method("4-digit PIN", "Quick to type", Icons.Rounded.Dialpad, CredType.PIN, 4),
-    Method("6-digit PIN", "Stronger, still quick", Icons.Rounded.Pin, CredType.PIN, 6),
-    Method("PIN of any length", "4 to 16 digits, hides how long it is", Icons.Rounded.Pin, CredType.PIN, 0),
-    Method("Password", "Letters, numbers and symbols", Icons.Rounded.Password, CredType.PASSWORD, 0),
-    Method("Pattern", "Join at least 4 dots", Icons.Rounded.Pattern, CredType.PATTERN, 0),
-    Method("Knock code", "Tap 4 to 8 times on four squares", Icons.Rounded.GridView, CredType.KNOCK, 0),
+    Method(R.string.method_pin4, R.string.method_pin4_hint, R.string.method_pin4_set, Icons.Rounded.Dialpad, CredType.PIN, 4),
+    Method(R.string.method_pin6, R.string.method_pin6_hint, R.string.method_pin6_set, Icons.Rounded.Pin, CredType.PIN, 6),
+    Method(R.string.method_pin, R.string.method_pin_hint, R.string.method_pin_set, Icons.Rounded.Pin, CredType.PIN, 0),
+    Method(R.string.method_password, R.string.method_password_hint, R.string.method_password_set, Icons.Rounded.Password, CredType.PASSWORD, 0),
+    Method(R.string.method_pattern, R.string.method_pattern_hint, R.string.method_pattern_set, Icons.Rounded.Pattern, CredType.PATTERN, 0),
+    Method(R.string.method_knock, R.string.method_knock_hint, R.string.method_knock_set, Icons.Rounded.GridView, CredType.KNOCK, 0),
 )
 
 /** Choose a kind of code, enter it, then enter it again to confirm. Used at setup, on change and after recovery. */
@@ -180,7 +186,7 @@ fun CodeSetupFlow(title: String, onBack: (() -> Unit)?, onDone: () -> Unit) {
         if (m == null) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 Text(
-                    "Pick how you want to unlock. You can change this later in Settings.",
+                    Str.t(R.string.pick_how_you_want_to_unlock),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
                 )
@@ -196,10 +202,10 @@ fun CodeSetupFlow(title: String, onBack: (() -> Unit)?, onDone: () -> Unit) {
             val confirming = first.isNotEmpty()
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Text(if (confirming) "Enter it again to confirm" else "Set your ${m.label.lowercase()}", style = MaterialTheme.typography.titleLarge)
+                    Text(if (confirming) Str.t(R.string.enter_it_again_to_confirm) else Str.t(m.set), style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        if (mismatch) "Those did not match. Start again." else m.hint,
+                        if (mismatch) Str.t(R.string.those_did_not_match_start_again) else m.hint,
                         color = if (mismatch) Tone.Amber else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -216,7 +222,7 @@ fun CodeSetupFlow(title: String, onBack: (() -> Unit)?, onDone: () -> Unit) {
                         saving = true
                         scope.launch {
                             try { Auth.setCredential(m.type, stored, entered); Auth.onSuccess(); onDone() }
-                            catch (_: Exception) { android.widget.Toast.makeText(ctx, "Unable to save code. Try again.", android.widget.Toast.LENGTH_LONG).show(); first = ""; resetKey++ }
+                            catch (_: Exception) { android.widget.Toast.makeText(ctx, Str.t(R.string.unable_to_save_code_try_again), android.widget.Toast.LENGTH_LONG).show(); first = ""; resetKey++ }
                             finally { saving = false }
                         }
                     } else {
@@ -254,9 +260,9 @@ fun RecoverySetup(first: Boolean, onDone: () -> Unit) {
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().imePadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
     ) {
-        ScreenHeader(if (first) "Save your recovery code" else "New recovery code")
+        ScreenHeader(if (first) Str.t(R.string.save_your_recovery_code) else Str.t(R.string.new_recovery_code))
         Text(
-            "If you forget your code, this is how you get back in. Write it down and keep it somewhere safe. It is shown once.",
+            Str.t(R.string.if_you_forget_your_code_this),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
         )
@@ -266,7 +272,7 @@ fun RecoverySetup(first: Boolean, onDone: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(onClick = {
                     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    val clip = ClipData.newPlainText("iLock recovery code", code)
+                    val clip = ClipData.newPlainText(Str.t(R.string.ilock_recovery_code), code)
                     if (Build.VERSION.SDK_INT >= 33 && Store.privateClipboardPreview) clip.description.extras = android.os.PersistableBundle().apply {
                         putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
                     }
@@ -274,29 +280,29 @@ fun RecoverySetup(first: Boolean, onDone: () -> Unit) {
                 }) {
                     Icon(Icons.Rounded.ContentCopy, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Copy")
+                    Text(Str.t(R.string.copy))
                 }
             }
         }
         Row(Modifier.fillMaxWidth().clickable { saved = !saved }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = saved, onCheckedChange = { saved = it })
-            Text("I have saved this code somewhere safe")
+            Text(Str.t(R.string.i_have_saved_this_code_somewhere))
         }
-        SectionTitle("Optional")
+        SectionTitle(Str.t(R.string.optional))
         Panel {
-            SwitchRow(Icons.Rounded.Password, "Add a security question", "Easier to remember, but someone who knows you could guess it", checked = useQuestion) { useQuestion = it }
+            SwitchRow(Icons.Rounded.Password, Str.t(R.string.add_a_security_question), Str.t(R.string.easier_to_remember_but_someone_who), checked = useQuestion) { useQuestion = it }
             if (useQuestion) {
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
                     QUESTIONS.forEachIndexed { i, q ->
                         Row(Modifier.fillMaxWidth().clickable { question = i }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                             androidx.compose.material3.RadioButton(selected = question == i, onClick = { question = i })
-                            Text(q, style = MaterialTheme.typography.bodyMedium)
+                            Text(Words.question(q), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = answer, onValueChange = { answer = it.take(60) }, singleLine = true,
-                        placeholder = { Text("Your answer") }, modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(Str.t(R.string.your_answer)) }, modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
@@ -307,14 +313,14 @@ fun RecoverySetup(first: Boolean, onDone: () -> Unit) {
                 saving = true
                 scope.launch {
                     try { Auth.confirmRecovery(code, if (useQuestion) QUESTIONS[question] else "", if (useQuestion) answer else ""); onDone() }
-                    catch (_: Exception) { android.widget.Toast.makeText(ctx, "Unable to save recovery settings. Try again.", android.widget.Toast.LENGTH_LONG).show() }
+                    catch (_: Exception) { android.widget.Toast.makeText(ctx, Str.t(R.string.unable_to_save_recovery_settings_try), android.widget.Toast.LENGTH_LONG).show() }
                     finally { saving = false }
                 }
             },
             enabled = !saving && saved && (!useQuestion || answer.isNotBlank()),
             modifier = Modifier.fillMaxWidth().height(54.dp),
             shape = RoundedCornerShape(18.dp),
-        ) { Text(if (saving) "Saving…" else "Continue") }
+        ) { Text(if (saving) Str.t(R.string.saving) else Str.t(R.string.t_continue)) }
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -344,48 +350,46 @@ fun PermissionList(activity: MainActivity, onboarding: Boolean, onBack: (() -> U
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
     ) {
-        ScreenHeader(if (onboarding) "Switch on protection" else "Permissions", onBack = onBack)
+        ScreenHeader(if (onboarding) Str.t(R.string.switch_on_protection) else Str.t(R.string.permissions), onBack = onBack)
         Text(
-            "iLock needs to see which app is open so it can lock it. Instant locking does that best. Without it, usage access plus Display over other apps together do the same job a little slower.",
+            Str.t(R.string.ilock_needs_to_see_which_app),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
         )
         PermCard(
-            Icons.Rounded.Accessibility, "Instant locking", "Accessibility service. Recommended.",
-            "Locks the moment an app opens. Tap Enable, choose iLock under Installed apps and switch it on. " +
-                "If Android says it is a restricted setting, come back and tap Blocked?, open the menu at the " +
-                "top right of that screen, choose Allow restricted settings, then tap Enable again.",
+            Icons.Rounded.Accessibility, Str.t(R.string.instant_locking), Str.t(R.string.accessibility_service_recommended),
+            Str.t(R.string.locks_the_moment_an_app_opens),
             state[0],
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { Perms.openAccessibility(activity) }) { Text("Enable") }
-                OutlinedButton(onClick = { Perms.openAppInfo(activity) }) { Text("Blocked? App info") }
+                Button(onClick = { Perms.openAccessibility(activity) }) { Text(Str.t(R.string.enable)) }
+                OutlinedButton(onClick = { Perms.openAppInfo(activity) }) { Text(Str.t(R.string.blocked_app_info)) }
             }
         }
         PermCard(
-            Icons.Rounded.QueryStats, "Usage access", "Back-up way to lock, and needed for the reports",
-            "With Display over other apps, this locks apps if the accessibility service is ever switched off.",
+            Icons.Rounded.QueryStats, Str.t(R.string.usage_access), Str.t(R.string.back_up_way_to_lock_and),
+            Str.t(R.string.with_display_over_other_apps_this),
             state[1],
-        ) { Button(onClick = { Perms.openUsage(activity) }) { Text("Allow") } }
+        ) { Button(onClick = { Perms.openUsage(activity) }) { Text(Str.t(R.string.allow)) } }
         PermCard(
-            Icons.Rounded.Layers, "Display over other apps", "Covers a locked app instantly",
-            "Lets the lock appear before any of the app can be seen.",
+            Icons.Rounded.Layers, Str.t(R.string.display_over_other_apps), Str.t(R.string.covers_a_locked_app_instantly),
+            Str.t(R.string.lets_the_lock_appear_before_any),
             state[2],
-        ) { Button(onClick = { Perms.openOverlay(activity) }) { Text("Allow") } }
+        ) { Button(onClick = { Perms.openOverlay(activity) }) { Text(Str.t(R.string.allow)) } }
         PermCard(
-            Icons.Rounded.BatteryChargingFull, "No battery limits", "Keeps iLock awake",
-            "Stops Android putting iLock to sleep, which would leave apps unlocked.",
+            Icons.Rounded.BatteryChargingFull, Str.t(R.string.no_battery_limits), Str.t(R.string.keeps_ilock_awake),
+            Str.t(R.string.stops_android_putting_ilock_to_sleep),
             state[3],
-        ) { Button(onClick = { Perms.openBattery(activity) }) { Text("Allow") } }
+        ) { Button(onClick = { Perms.openBattery(activity) }) { Text(Str.t(R.string.allow)) } }
         PermCard(
-            Icons.Rounded.Notifications, "Notifications", "Alerts when a new app is installed",
-            "Used to offer to lock new apps and for masked notifications.",
+            Icons.Rounded.Notifications, Str.t(R.string.notifications), Str.t(R.string.alerts_when_a_new_app_is),
+            Str.t(R.string.used_to_offer_to_lock_new),
             state[4],
         ) {
             Button(onClick = {
                 if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 else Perms.openAppNotifications(activity)
-            }) { Text("Allow") }
+            }) { Text(Str.t(R.string.allow)) }
         }
         Spacer(Modifier.height(16.dp))
         if (onboarding) {
@@ -393,10 +397,10 @@ fun PermissionList(activity: MainActivity, onboarding: Boolean, onBack: (() -> U
             Button(
                 onClick = onDone, enabled = ready,
                 modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp),
-            ) { Text(if (ready) "Finish" else "Allow instant locking to continue") }
+            ) { Text(if (ready) Str.t(R.string.finish) else Str.t(R.string.allow_instant_locking_to_continue)) }
             if (ready && !state[2]) {
                 Text(
-                    "Tip: allow Display over other apps as well for the cleanest lock.",
+                    Str.t(R.string.tip_allow_display_over_other_apps),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(6.dp),
                 )
@@ -419,7 +423,7 @@ private fun PermCard(icon: ImageVector, title: String, subtitle: String, detail:
                 }
                 if (granted) {
                     Box(Modifier.size(28.dp).clip(CircleShape).background(Tone.Green.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Check, "On", tint = Tone.Green, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Check, Str.t(R.string.on), tint = Tone.Green, modifier = Modifier.size(18.dp))
                     }
                 }
             }

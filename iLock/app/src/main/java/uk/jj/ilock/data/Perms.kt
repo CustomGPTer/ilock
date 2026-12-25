@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.data
 
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import android.Manifest
 import android.app.AppOpsManager
 import android.app.admin.DevicePolicyManager
@@ -100,7 +102,7 @@ object Perms {
         ctx,
         Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
             .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(ctx, AdminReceiver::class.java))
-            .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Stops iLock being uninstalled until this is switched off inside iLock."),
+            .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, Str.t(R.string.stops_ilock_being_uninstalled_until_this)),
     )
 
     fun removeAdmin(ctx: Context) {

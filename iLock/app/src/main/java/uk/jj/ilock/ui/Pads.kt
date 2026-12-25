@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.ui
 
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -148,14 +150,14 @@ fun PinPad(length: Int, style: PadStyle, enabled: Boolean, resetKey: Int, error:
         Row(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
             if (length == 0) {
                 IconKey(style, enabled && pin.length >= 4, filled = true, onClick = { onSubmit(pin) }) {
-                    Icon(Icons.Rounded.Check, "Confirm", tint = Color.White)
+                    Icon(Icons.Rounded.Check, Str.t(R.string.confirm), tint = Color.White)
                 }
             } else {
                 Spacer(Modifier.size(74.dp))
             }
             Key(order[9].toString(), style, enabled) { press(order[9]) }
             IconKey(style, enabled && pin.isNotEmpty(), filled = false, onClick = { pin = pin.dropLast(1) }) {
-                Icon(Icons.AutoMirrored.Rounded.Backspace, "Delete", tint = style.content.copy(alpha = if (pin.isNotEmpty()) 0.9f else 0.3f))
+                Icon(Icons.AutoMirrored.Rounded.Backspace, Str.t(R.string.delete), tint = style.content.copy(alpha = if (pin.isNotEmpty()) 0.9f else 0.3f))
             }
         }
     }
@@ -311,12 +313,12 @@ fun KnockPad(length: Int, style: PadStyle, enabled: Boolean, resetKey: Int, erro
                     onClick = { knocks = "" },
                     enabled = knocks.isNotEmpty(),
                     colors = ButtonDefaults.buttonColors(containerColor = style.content.copy(alpha = 0.12f), contentColor = style.content),
-                ) { Text("Clear") }
+                ) { Text(Str.t(R.string.clear)) }
                 Button(
                     onClick = { onSubmit(knocks) },
                     enabled = knocks.length >= 4,
                     colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = Color.White),
-                ) { Text("Done") }
+                ) { Text(Str.t(R.string.done)) }
             }
         }
     }
@@ -332,7 +334,7 @@ fun PasswordPad(style: PadStyle, enabled: Boolean, resetKey: Int, error: Boolean
             enabled = enabled,
             singleLine = true,
             isError = error,
-            placeholder = { Text("Password") },
+            placeholder = { Text(Str.t(R.string.method_password)) },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (text.length >= 4) onSubmit(text) }),
@@ -353,7 +355,7 @@ fun PasswordPad(style: PadStyle, enabled: Boolean, resetKey: Int, error: Boolean
             enabled = enabled && text.length >= 4,
             colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().height(50.dp),
-        ) { Text("Confirm") }
+        ) { Text(Str.t(R.string.confirm)) }
         Spacer(Modifier.width(1.dp))
     }
 }

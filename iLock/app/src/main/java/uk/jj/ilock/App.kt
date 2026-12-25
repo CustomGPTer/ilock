@@ -12,10 +12,16 @@ import uk.jj.ilock.service.Guard
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        Str.init(this)
         Store.init(this)
         EventLog.init(this)
         NotifLog.init(this)
         Guard.init(this)
         Guard.ensureRunningSoon()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Guard.languageChanged()
     }
 }

@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.ui
 
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.widget.Toast
@@ -92,11 +94,11 @@ fun HomeTab(activity: MainActivity, onOpenPerms: () -> Unit, onOpenApps: () -> U
 
         // Status
         val (headline, detail, colours, icon) = when {
-            !Store.masterOn -> Status("Protection is off", "Turn it back on in Settings.", listOf(Color(0xFF4B5563), Color(0xFF1F2937)), Icons.Rounded.Warning)
-            !canDetect -> Status("Not protecting yet", "iLock cannot see which app is open. Fix this below.", listOf(Color(0xFFB45309), Color(0xFF7C2D12)), Icons.Rounded.Warning)
-            Store.handoverOn -> Status("Hand-over mode", "Everything is locked except the apps you allowed.", listOf(Color(0xFF7C3AED), Color(0xFF4C1D95)), Icons.Rounded.People)
-            paused -> Status("Paused · ${formatWait(Store.pauseUntil - now)} remaining", "Resumes at ${formatClock(Store.pauseUntil)}.", listOf(Color(0xFFB45309), Color(0xFF7C2D12)), Icons.Rounded.PauseCircle)
-            else -> Status(if (Store.locked.isEmpty() && !Store.quickOn) "Ready to protect" else "Protection active", "${Store.locked.size} selected · ${if (a11y) "Instant route active" else "Usage route active"}", listOf(Tone.BlueDeep, Color(0xFF12305F)), Icons.Rounded.Shield)
+            !Store.masterOn -> Status(Str.t(R.string.protection_is_off), Str.t(R.string.turn_it_back_on_in_settings), listOf(Color(0xFF4B5563), Color(0xFF1F2937)), Icons.Rounded.Warning)
+            !canDetect -> Status(Str.t(R.string.not_protecting_yet), Str.t(R.string.ilock_cannot_see_which_app_is), listOf(Color(0xFFB45309), Color(0xFF7C2D12)), Icons.Rounded.Warning)
+            Store.handoverOn -> Status(Str.t(R.string.hand_over_mode), Str.t(R.string.everything_is_locked_except_the_apps), listOf(Color(0xFF7C3AED), Color(0xFF4C1D95)), Icons.Rounded.People)
+            paused -> Status(Str.f(R.string.paused_remaining, formatWait(Store.pauseUntil - now)), Str.f(R.string.resumes_at, formatClock(Store.pauseUntil)), listOf(Color(0xFFB45309), Color(0xFF7C2D12)), Icons.Rounded.PauseCircle)
+            else -> Status(if (Store.locked.isEmpty() && !Store.quickOn) Str.t(R.string.ready_to_protect) else Str.t(R.string.protection_active), Str.f(if (a11y) R.string.selected_instant_route else R.string.selected_usage_route, Store.locked.size), listOf(Tone.BlueDeep, Color(0xFF12305F)), Icons.Rounded.Shield)
         }
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(colours)).padding(22.dp),
@@ -114,48 +116,48 @@ fun HomeTab(activity: MainActivity, onOpenPerms: () -> Unit, onOpenApps: () -> U
                 }
                 Spacer(Modifier.height(18.dp))
                 if (Store.masterOn && canDetect && !paused && !Store.handoverOn) {
-                    Text("${Store.locked.size} selected / ${AppRepo.apps.size} available", color = Color.White.copy(alpha = .92f), style = MaterialTheme.typography.labelMedium)
+                    Text(Str.f(R.string.selected_available, Store.locked.size, AppRepo.apps.size), color = Color.White.copy(alpha = .92f), style = MaterialTheme.typography.labelMedium)
                     Spacer(Modifier.height(6.dp))
                     androidx.compose.material3.LinearProgressIndicator(progress = { if (AppRepo.apps.isEmpty()) 0f else (Store.locked.size.toFloat() / AppRepo.apps.size).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape), color = Color.White, trackColor = Color.White.copy(alpha = .22f))
                     Spacer(Modifier.height(16.dp))
                 }
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HeroButton(Icons.Rounded.Lock, "Lock now") {
+                    HeroButton(Icons.Rounded.Lock, Str.t(R.string.lock_now)) {
                         Guard.lockNow()
-                        Toast.makeText(activity, "Every locked app will ask for your code again", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, Str.t(R.string.every_locked_app_will_ask_for), Toast.LENGTH_SHORT).show()
                     }
-                    if (paused) HeroButton(Icons.Rounded.PlayCircle, "Resume") { Store.pauseUntil = 0L }
-                    else HeroButton(Icons.Rounded.PauseCircle, "Pause ${Store.pauseMinutes} min") { Store.pauseUntil = System.currentTimeMillis() + Store.pauseMinutes * 60_000L; now = System.currentTimeMillis() }
+                    if (paused) HeroButton(Icons.Rounded.PlayCircle, Str.t(R.string.resume)) { Store.pauseUntil = 0L }
+                    else HeroButton(Icons.Rounded.PauseCircle, Str.f(R.string.pause_minutes, Store.pauseMinutes)) { Store.pauseUntil = System.currentTimeMillis() + Store.pauseMinutes * 60_000L; now = System.currentTimeMillis() }
                 }
             }
         }
 
         // Things that need fixing
         if (!canDetect || !overlay || !battery || (!a11y && usage)) {
-            SectionTitle("Needs attention")
+            SectionTitle(Str.t(R.string.needs_attention))
             Panel {
-                if (!canDetect) RowItem(Icons.Rounded.Warning, "Locking is not working", "Turn on instant locking in Permissions", tint = Tone.Red, onClick = onOpenPerms)
-                else if (!a11y) RowItem(Icons.Rounded.Warning, "Using the slower back-up", "Turn on the accessibility service for instant locking", tint = Tone.Amber, onClick = onOpenPerms)
-                if (!overlay) RowItem(Icons.Rounded.Warning, "Lock can be slow to appear", "Allow Display over other apps", tint = Tone.Amber, onClick = onOpenPerms)
-                if (!battery) RowItem(Icons.Rounded.Warning, "Android may put iLock to sleep", "Remove the battery limit", tint = Tone.Amber, onClick = onOpenPerms)
+                if (!canDetect) RowItem(Icons.Rounded.Warning, Str.t(R.string.locking_is_not_working), Str.t(R.string.turn_on_instant_locking_in_permissions), tint = Tone.Red, onClick = onOpenPerms)
+                else if (!a11y) RowItem(Icons.Rounded.Warning, Str.t(R.string.using_the_slower_back_up), Str.t(R.string.turn_on_the_accessibility_service_for), tint = Tone.Amber, onClick = onOpenPerms)
+                if (!overlay) RowItem(Icons.Rounded.Warning, Str.t(R.string.lock_can_be_slow_to_appear), Str.t(R.string.allow_display_over_other_apps), tint = Tone.Amber, onClick = onOpenPerms)
+                if (!battery) RowItem(Icons.Rounded.Warning, Str.t(R.string.android_may_put_ilock_to_sleep), Str.t(R.string.remove_the_battery_limit), tint = Tone.Amber, onClick = onOpenPerms)
             }
         }
 
         // Counters
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Stat("${Store.locked.size}", "Locked apps", onOpenApps)
-            Stat("${remember(EventLog.items.toList(), now / 60_000) { EventLog.failsToday() }}", "Wrong tries today", onOpenActivity)
-            Stat("${EventLog.items.count { it.kind == Event.INTRUDER }}", "Break-in photos", onOpenActivity)
+            Stat("${Store.locked.size}", Str.t(R.string.locked_apps), onOpenApps)
+            Stat("${remember(EventLog.items.toList(), now / 60_000) { EventLog.failsToday() }}", Str.t(R.string.wrong_tries_today), onOpenActivity)
+            Stat("${EventLog.items.count { it.kind == Event.INTRUDER }}", Str.t(R.string.break_in_photos), onOpenActivity)
         }
 
         // Quick controls
-        SectionTitle("Quick controls")
+        SectionTitle(Str.t(R.string.quick_controls))
         Panel {
             RowItem(
-                Icons.Rounded.Bolt, "Quick Lock",
-                if (Store.quickGroup.isEmpty()) "Choose apps to lock in one tap from the widget"
-                else "${Store.quickGroup.size} app${if (Store.quickGroup.size == 1) "" else "s"} lock in one tap from the widget",
+                Icons.Rounded.Bolt, Str.t(R.string.quick_lock),
+                if (Store.quickGroup.isEmpty()) Str.t(R.string.choose_apps_to_lock_in_one)
+                else Str.q(R.plurals.quick_apps, Store.quickGroup.size, Store.quickGroup.size),
                 onClick = { quickPicker = true },
                 trailing = {
                     Switch(checked = Store.quickOn, onCheckedChange = { if (it) Quick.turnOn(activity, toast = false) else Quick.turnOff(activity) })
@@ -163,9 +165,9 @@ fun HomeTab(activity: MainActivity, onOpenPerms: () -> Unit, onOpenApps: () -> U
             )
             RowDivider()
             RowItem(
-                Icons.Rounded.People, "Hand-over mode",
-                if (Store.handoverAllowed.isEmpty()) "Choose the apps someone else may use"
-                else "Locks everything except ${Store.handoverAllowed.size} allowed app${if (Store.handoverAllowed.size == 1) "" else "s"}",
+                Icons.Rounded.People, Str.t(R.string.hand_over_mode),
+                if (Store.handoverAllowed.isEmpty()) Str.t(R.string.choose_the_apps_someone_else_may)
+                else Str.q(R.plurals.handover_apps, Store.handoverAllowed.size, Store.handoverAllowed.size),
                 tint = Color(0xFFA78BFA),
                 onClick = { handoverPicker = true },
                 trailing = {
@@ -176,12 +178,12 @@ fun HomeTab(activity: MainActivity, onOpenPerms: () -> Unit, onOpenApps: () -> U
                 },
             )
             RowDivider()
-            RowItem(Icons.Rounded.Widgets, "Add the Quick Lock widget", "A home-screen button that locks without opening iLock", onClick = {
+            RowItem(Icons.Rounded.Widgets, Str.t(R.string.add_the_quick_lock_widget), Str.t(R.string.a_home_screen_button_that_locks), onClick = {
                 val mgr = AppWidgetManager.getInstance(activity)
                 if (mgr.isRequestPinAppWidgetSupported) {
                     mgr.requestPinAppWidget(ComponentName(activity, QuickLockWidget::class.java), null, null)
                 } else {
-                    Toast.makeText(activity, "Press and hold your home screen, choose Widgets, then iLock", Toast.LENGTH_LONG).show()
+                    Toast.makeText(activity, Str.t(R.string.press_and_hold_your_home_screen), Toast.LENGTH_LONG).show()
                 }
             })
         }
@@ -190,8 +192,8 @@ fun HomeTab(activity: MainActivity, onOpenPerms: () -> Unit, onOpenApps: () -> U
         val suggestions = remember(AppRepo.apps.size, Store.locked) { AppRepo.suggestions().take(6) }
         if (suggestions.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { SectionTitle("Worth locking") }
-                TextButton(onClick = { Store.locked = Store.locked + suggestions.map { it.pkg } }) { Text("Lock all") }
+                Box(Modifier.weight(1f)) { SectionTitle(Str.t(R.string.worth_locking)) }
+                TextButton(onClick = { Store.locked = Store.locked + suggestions.map { it.pkg } }) { Text(Str.t(R.string.lock_all)) }
             }
             Panel {
                 suggestions.forEachIndexed { i, a ->
@@ -202,7 +204,7 @@ fun HomeTab(activity: MainActivity, onOpenPerms: () -> Unit, onOpenApps: () -> U
                         Button(
                             onClick = { Store.setLocked(a.pkg, true) },
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
-                        ) { Text("Lock") }
+                        ) { Text(Str.t(R.string.lock_2)) }
                     }
                     if (i < suggestions.size - 1) RowDivider()
                 }
@@ -213,13 +215,13 @@ fun HomeTab(activity: MainActivity, onOpenPerms: () -> Unit, onOpenApps: () -> U
 
     if (quickPicker) {
         AppPickerDialog(
-            "Quick Lock list", "These apps lock when you tap the widget or tile, even if they are not normally locked.",
+            Str.t(R.string.quick_lock_list), Str.t(R.string.these_apps_lock_when_you_tap),
             Store.quickGroup, onDone = { Store.quickGroup = it }, onDismiss = { quickPicker = false },
         )
     }
     if (handoverPicker) {
         AppPickerDialog(
-            "Allowed in hand-over mode", "Only these apps open without your code while hand-over mode is on.",
+            Str.t(R.string.allowed_in_hand_over_mode), Str.t(R.string.only_these_apps_open_without_your),
             Store.handoverAllowed, onDone = { Store.handoverAllowed = it }, onDismiss = { handoverPicker = false },
         )
     }

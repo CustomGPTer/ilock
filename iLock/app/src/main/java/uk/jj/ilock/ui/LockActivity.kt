@@ -3,6 +3,8 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.ui
 
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -27,6 +29,8 @@ import uk.jj.ilock.service.Quick
 
 /** The lock screen shown over a locked app. Also used to switch Quick Lock off from the widget or tile. */
 class LockActivity : FragmentActivity() {
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(base); Str.apply(this) }
+
     private var pkg by mutableStateOf("")
     private var action by mutableStateOf("")
     private var cover by mutableStateOf(false)
@@ -60,7 +64,7 @@ class LockActivity : FragmentActivity() {
                     )
                     cover -> FakeCrash(label, onClose = ::leave, onReveal = { cover = false; autoBio() })
                     else -> LockScreen(
-                        title = if (action == ACTION_QUICK_OFF) "Turn off Quick Lock" else label,
+                        title = if (action == ACTION_QUICK_OFF) Str.t(R.string.turn_off_quick_lock) else label,
                         pkg = if (own) null else pkg,
                         biometric = Store.biometric && biometricReady(this),
                         onBiometric = ::bio,
@@ -109,7 +113,7 @@ class LockActivity : FragmentActivity() {
     private fun bio() {
         bioAt = SystemClock.elapsedRealtime()
         val name = if (pkg == packageName) "iLock" else AppRepo.label(this, pkg)
-        showBiometric(this, "Unlock $name", ::verified)
+        showBiometric(this, Str.f(R.string.unlock, name), ::verified)
     }
 
     private fun verified() {

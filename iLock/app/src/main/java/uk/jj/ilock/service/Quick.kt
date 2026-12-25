@@ -3,6 +3,7 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.service
 
+import uk.jj.ilock.Str
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -42,8 +43,7 @@ object Quick {
         refresh(ctx)
         if (toast) {
             val n = Store.quickGroup.size
-            val msg = if (n == 0) "All locked apps re-locked. Add apps to Quick Lock in iLock."
-            else "Quick Lock on: $n app${if (n == 1) "" else "s"} locked"
+            val msg = if (n == 0) Str.t(R.string.all_locked_apps_re_locked_add) else Str.q(R.plurals.quick_locked, n, n)
             Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
         }
     }
@@ -84,8 +84,8 @@ class QuickLockWidget : AppWidgetProvider() {
             val on = Store.setupDone && Store.quickOn
             val v = RemoteViews(ctx.packageName, R.layout.widget_quick)
             v.setInt(R.id.widget_root, "setBackgroundResource", if (on) R.drawable.widget_bg_on else R.drawable.widget_bg)
-            v.setTextViewText(R.id.widget_title, if (on) "Locked" else "Lock now")
-            v.setTextViewText(R.id.widget_sub, if (on) "Tap to unlock" else "Quick Lock")
+            v.setTextViewText(R.id.widget_title, if (on) Str.t(R.string.w_locked) else Str.t(R.string.w_lock))
+            v.setTextViewText(R.id.widget_sub, if (on) Str.t(R.string.w_tap) else Str.t(R.string.w_quick))
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             val pi = if (on) PendingIntent.getActivity(ctx, 1, Quick.offIntent(ctx), flags)
             else PendingIntent.getBroadcast(ctx, 2, Intent(ctx, QuickLockWidget::class.java).setAction(ACTION_LOCK), flags)
@@ -101,9 +101,9 @@ class QuickTileService : TileService() {
         val t = qsTile ?: return
         val on = Store.setupDone && Store.quickOn
         t.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        t.label = "Quick Lock"
+        t.label = Str.t(R.string.quick_lock)
         t.icon = Icon.createWithResource(this, R.drawable.ic_lock_small)
-        t.subtitle = if (on) "On" else "Off"
+        t.subtitle = if (on) Str.t(R.string.on) else Str.t(R.string.off)
         t.updateTile()
     }
 

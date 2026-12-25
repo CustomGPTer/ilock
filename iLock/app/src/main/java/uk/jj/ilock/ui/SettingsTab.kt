@@ -3,6 +3,9 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.ui
 
+import uk.jj.ilock.Words
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -88,50 +91,50 @@ fun SettingsTab(activity: MainActivity, onOpenPerms: () -> Unit, onChangeCode: (
 
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         Store.intruderPhoto = granted
-        if (!granted) Toast.makeText(activity, "Camera permission is needed for the intruder photo", Toast.LENGTH_LONG).show()
+        if (!granted) Toast.makeText(activity, Str.t(R.string.camera_permission_is_needed_for_the), Toast.LENGTH_LONG).show()
         bump++
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-        ScreenHeader("Settings")
+        ScreenHeader(Str.t(R.string.tab_settings))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 4.dp)) {
-            listOf("All", "Protection", "Appearance", "Privacy", "Help").forEach { name -> FilterChip(section == name, { section = name }, { Text(name) }) }
+            listOf("All", "Protection", "Appearance", "Privacy", "Help").forEach { name -> FilterChip(section == name, { section = name }, { Text(Words.section(name)) }) }
         }
 
         Panel {
-            RowItem(Icons.Rounded.Security, "Protection diagnostics", "See which permissions and services are actually active", onClick = { dialog = "diagnostics" })
+            RowItem(Icons.Rounded.Security, Str.t(R.string.protection_diagnostics), Str.t(R.string.see_which_permissions_and_services_are), onClick = { dialog = "diagnostics" })
             RowDivider()
-            RowItem(Icons.Rounded.PrivacyTip, "Privacy summary", "Review local data and retention", onClick = { dialog = "privacy" })
+            RowItem(Icons.Rounded.PrivacyTip, Str.t(R.string.privacy_summary), Str.t(R.string.review_local_data_and_retention), onClick = { dialog = "privacy" })
         }
 
         if (visible("Protection")) {
-        SectionTitle("Security")
+        SectionTitle(Str.t(R.string.security))
         Panel {
             val kind = when (Store.credType) {
-                CredType.PASSWORD -> "Password"
-                CredType.PATTERN -> "Pattern"
-                CredType.KNOCK -> "Knock code"
-                else -> if (Store.credLen > 0) "${Store.credLen}-digit PIN" else "PIN"
+                CredType.PASSWORD -> Str.t(R.string.method_password)
+                CredType.PATTERN -> Str.t(R.string.method_pattern)
+                CredType.KNOCK -> Str.t(R.string.method_knock)
+                else -> if (Store.credLen > 0) Str.f(R.string.digit_pin, Store.credLen) else "PIN"
             }
-            RowItem(Icons.Rounded.Pin, "Change code", "PIN, password, pattern or knock code", value = kind, onClick = onChangeCode)
+            RowItem(Icons.Rounded.Pin, Str.t(R.string.change_code), Str.t(R.string.pin_password_pattern_or_knock_code), value = kind, onClick = onChangeCode)
             RowDivider()
             RowItem(
-                Icons.Rounded.Key, "Recovery code and security question",
-                if (Store.secQuestion.isNotEmpty()) "Recovery code saved, security question set" else "Recovery code saved, no security question",
+                Icons.Rounded.Key, Str.t(R.string.recovery_code_and_security_question),
+                if (Store.secQuestion.isNotEmpty()) Str.t(R.string.recovery_code_saved_security_question_set) else Str.t(R.string.recovery_code_saved_no_security_question),
                 onClick = { dialog = "recovery" },
             )
             RowDivider()
             SwitchRow(
-                Icons.Rounded.Fingerprint, "Fingerprint or face unlock",
-                if (bioReady) "Unlock with what your phone already knows" else "Set up a fingerprint or face in your phone settings first",
+                Icons.Rounded.Fingerprint, Str.t(R.string.fingerprint_or_face_unlock),
+                if (bioReady) Str.t(R.string.unlock_with_what_your_phone_already) else Str.t(R.string.set_up_a_fingerprint_or_face),
                 checked = Store.biometric && bioReady,
             ) { if (bioReady) Store.biometric = it }
             if (Store.biometric && bioReady) {
                 RowDivider()
-                SwitchRow(Icons.Rounded.FlashOn, "Ask for it straight away", "The fingerprint prompt opens as soon as the lock appears", checked = Store.autoBiometric) { Store.autoBiometric = it }
+                SwitchRow(Icons.Rounded.FlashOn, Str.t(R.string.ask_for_it_straight_away), Str.t(R.string.the_fingerprint_prompt_opens_as_soon), checked = Store.autoBiometric) { Store.autoBiometric = it }
             }
             RowDivider()
-            SwitchRow(Icons.Rounded.PowerSettingsNew, "Protection", if (Store.masterOn) "iLock is locking your apps" else "Off: nothing is locked", checked = Store.masterOn, tint = if (Store.masterOn) Tone.Green else Tone.Red) {
+            SwitchRow(Icons.Rounded.PowerSettingsNew, Str.t(R.string.protection), if (Store.masterOn) Str.t(R.string.ilock_is_locking_your_apps) else Str.t(R.string.off_nothing_is_locked), checked = Store.masterOn, tint = if (Store.masterOn) Tone.Green else Tone.Red) {
                 if (it) {
                     Store.masterOn = true
                     Guard.ensureRunning()
@@ -139,51 +142,51 @@ fun SettingsTab(activity: MainActivity, onOpenPerms: () -> Unit, onChangeCode: (
             }
         }
 
-        SectionTitle("Locking")
+        SectionTitle(Str.t(R.string.locking))
         Panel {
             RowItem(
-                Icons.Rounded.Timer, "Relock by default", "When an unlocked app asks for the code again",
-                value = relockLabel(Store.relockMode, Store.relockDelaySec).removePrefix("Relocks "),
+                Icons.Rounded.Timer, Str.t(R.string.relock_by_default), Str.t(R.string.when_an_unlocked_app_asks_for),
+                value = relockValue(Store.relockMode, Store.relockDelaySec),
                 onClick = { dialog = "relock" },
             )
             RowDivider()
-            SwitchRow(Icons.Rounded.Bedtime, "Safe time window", "No locks between two times of day you choose", checked = Store.safeWindowOn) { Store.safeWindowOn = it }
+            SwitchRow(Icons.Rounded.Bedtime, Str.t(R.string.safe_time_window), Str.t(R.string.no_locks_between_two_times_of), checked = Store.safeWindowOn) { Store.safeWindowOn = it }
             RowDivider()
-            RowItem(Icons.Rounded.PauseCircle, "Pause duration", "Duration of a manual pause", value = "${Store.pauseMinutes} min", onClick = { dialog = "pause" })
+            RowItem(Icons.Rounded.PauseCircle, Str.t(R.string.pause_duration), Str.t(R.string.duration_of_a_manual_pause), value = Str.f(R.string.minutes, Store.pauseMinutes), onClick = { dialog = "pause" })
             if (Store.safeWindowOn) {
                 RowDivider()
-                RowItem(Icons.Rounded.Schedule, "Starts", value = formatMinutes(Store.safeStartMin), onClick = { dialog = "start" })
+                RowItem(Icons.Rounded.Schedule, Str.t(R.string.starts), value = formatMinutes(Store.safeStartMin), onClick = { dialog = "start" })
                 RowDivider()
-                RowItem(Icons.Rounded.Schedule, "Ends", value = formatMinutes(Store.safeEndMin), onClick = { dialog = "end" })
+                RowItem(Icons.Rounded.Schedule, Str.t(R.string.ends), value = formatMinutes(Store.safeEndMin), onClick = { dialog = "end" })
             }
         }
 
-        SectionTitle("Tamper protection")
+        SectionTitle(Str.t(R.string.tamper_protection))
         Panel {
-            SwitchRow(Icons.Rounded.Security, "Lock Settings and uninstalling", "The Settings app and uninstall prompts ask for your code, so iLock cannot be removed or switched off", checked = Store.tamperSettings) { Store.tamperSettings = it }
+            SwitchRow(Icons.Rounded.Security, Str.t(R.string.lock_settings_and_uninstalling), Str.t(R.string.the_settings_app_and_uninstall_prompts), checked = Store.tamperSettings) { Store.tamperSettings = it }
             RowDivider()
-            SwitchRow(Icons.Rounded.Store, "Lock app stores", "Play Store and Galaxy Store ask for your code", checked = Store.tamperStores) { Store.tamperStores = it }
+            SwitchRow(Icons.Rounded.Store, Str.t(R.string.lock_app_stores), Str.t(R.string.play_store_and_galaxy_store_ask), checked = Store.tamperStores) { Store.tamperStores = it }
             RowDivider()
-            SwitchRow(Icons.Rounded.AdminPanelSettings, "Prevent uninstall", "Android refuses to uninstall iLock until this is switched off here", checked = admin) {
+            SwitchRow(Icons.Rounded.AdminPanelSettings, Str.t(R.string.prevent_uninstall), Str.t(R.string.android_refuses_to_uninstall_ilock_until), checked = admin) {
                 if (it) Perms.openAdmin(activity) else {
                     Perms.removeAdmin(activity)
                     bump++
                 }
             }
             RowDivider()
-            SwitchRow(Icons.Rounded.NewReleases, "Offer to lock new apps", "A notification with a Lock button when an app is installed", checked = Store.offerNewApps) { Store.offerNewApps = it }
+            SwitchRow(Icons.Rounded.NewReleases, Str.t(R.string.offer_to_lock_new_apps), Str.t(R.string.a_notification_with_a_lock_button), checked = Store.offerNewApps) { Store.offerNewApps = it }
         }
 
-        SectionTitle("Wrong attempts")
+        SectionTitle(Str.t(R.string.wrong_attempts))
         Panel {
             RowItem(
-                Icons.Rounded.Warning, "Wrong tries before a wait", "Waits grow: 30 seconds, 1 minute, then 5 minutes",
+                Icons.Rounded.Warning, Str.t(R.string.wrong_tries_before_a_wait), Str.t(R.string.waits_grow_30_seconds_1_minute),
                 value = "${Store.attemptThreshold}", tint = Tone.Amber, onClick = { dialog = "attempts" },
             )
             RowDivider()
             SwitchRow(
-                Icons.Rounded.CameraFront, "Intruder photo",
-                "Photographs whoever hits that number of wrong tries. Android shows its green camera dot while it does.",
+                Icons.Rounded.CameraFront, Str.t(R.string.intruder_photo),
+                Str.t(R.string.photographs_whoever_hits_that_number_of),
                 checked = Store.intruderPhoto && camera, tint = Tone.Amber,
             ) {
                 if (!it) Store.intruderPhoto = false
@@ -194,98 +197,100 @@ fun SettingsTab(activity: MainActivity, onOpenPerms: () -> Unit, onChangeCode: (
         }
 
         if (visible("Appearance")) {
-        SectionTitle("Lock screen")
+        SectionTitle(Str.t(R.string.lock_screen))
         Panel {
-            RowItem(Icons.Rounded.ColorLens, "Lock screen themes", "12 premium palettes and a custom colour", value = if (Store.smartTheme) "Smart" else if (Store.lockTheme == 12) "Custom" else LOCK_PALETTES[Store.lockTheme.coerceIn(0, 11)].first, onClick = { dialog = "lockTheme" })
+            RowItem(Icons.Rounded.ColorLens, Str.t(R.string.lock_screen_themes), Str.t(R.string.t_12_premium_palettes_and_a_custom), value = if (Store.smartTheme) Str.t(R.string.smart) else if (Store.lockTheme == 12) Str.t(R.string.custom) else Str.t(LOCK_PALETTES[Store.lockTheme.coerceIn(0, 11)].first), onClick = { dialog = "lockTheme" })
             RowDivider()
-            SwitchRow(Icons.Rounded.ColorLens, "Match the app's colour", "The lock screen takes on the colour of the app behind it", checked = Store.smartTheme) { Store.smartTheme = it }
+            SwitchRow(Icons.Rounded.ColorLens, Str.t(R.string.match_the_apps_colour), Str.t(R.string.the_lock_screen_takes_on_the), checked = Store.smartTheme) { Store.smartTheme = it }
             RowDivider()
-            SwitchRow(Icons.Rounded.Shuffle, "Scramble the keypad", "Numbers change places each time, so smudges and watching give nothing away", checked = Store.scrambleKeys) { Store.scrambleKeys = it }
+            SwitchRow(Icons.Rounded.Shuffle, Str.t(R.string.scramble_the_keypad), Str.t(R.string.numbers_change_places_each_time_so), checked = Store.scrambleKeys) { Store.scrambleKeys = it }
             RowDivider()
-            SwitchRow(Icons.Rounded.VisibilityOff, "Hide key presses", "Keys do not light up when touched", checked = Store.hidePresses) { Store.hidePresses = it }
+            SwitchRow(Icons.Rounded.VisibilityOff, Str.t(R.string.hide_key_presses), Str.t(R.string.keys_do_not_light_up_when), checked = Store.hidePresses) { Store.hidePresses = it }
             RowDivider()
-            SwitchRow(Icons.Rounded.Pattern, "Hide the pattern", "No lines are drawn as you trace your pattern", checked = Store.invisiblePattern) { Store.invisiblePattern = it }
+            SwitchRow(Icons.Rounded.Pattern, Str.t(R.string.hide_the_pattern), Str.t(R.string.no_lines_are_drawn_as_you), checked = Store.invisiblePattern) { Store.invisiblePattern = it }
             RowDivider()
-            SwitchRow(Icons.Rounded.Vibration, "Vibrate on touch", checked = Store.vibrateTouch) { Store.vibrateTouch = it }
+            SwitchRow(Icons.Rounded.Vibration, Str.t(R.string.vibrate_on_touch), checked = Store.vibrateTouch) { Store.vibrateTouch = it }
             RowDivider()
-            SwitchRow(Icons.Rounded.Vibration, "Vibrate on a wrong code", checked = Store.vibrateWrong) { Store.vibrateWrong = it }
+            SwitchRow(Icons.Rounded.Vibration, Str.t(R.string.vibrate_on_a_wrong_code), checked = Store.vibrateWrong) { Store.vibrateWrong = it }
             RowDivider()
-            SwitchRow(Icons.Rounded.Shield, "Private authentication screens", "Limit screenshots on password and recovery screens. Copy and paste still work.", checked = Store.secureScreens) { Store.secureScreens = it }
+            SwitchRow(Icons.Rounded.Shield, Str.t(R.string.private_authentication_screens), Str.t(R.string.limit_screenshots_on_password_and_recovery), checked = Store.secureScreens) { Store.secureScreens = it }
             RowDivider()
-            SwitchRow(Icons.Rounded.VisibilityOff, "Private clipboard preview", "Hide the recovery code preview in Android. Copy and paste to other apps remain enabled.", checked = Store.privateClipboardPreview) { Store.privateClipboardPreview = it }
+            SwitchRow(Icons.Rounded.VisibilityOff, Str.t(R.string.private_clipboard_preview), Str.t(R.string.hide_the_recovery_code_preview_in), checked = Store.privateClipboardPreview) { Store.privateClipboardPreview = it }
         }
 
-        SectionTitle("Appearance and disguise")
+        SectionTitle(Str.t(R.string.appearance_and_disguise))
         Panel {
-            RowItem(Icons.Rounded.DarkMode, "Theme", value = listOf("Follow phone", "Dark", "Light")[Store.themeMode.coerceIn(0, 2)], onClick = { dialog = "theme" })
+            RowItem(Icons.Rounded.DarkMode, Str.t(R.string.theme), value = listOf(Str.t(R.string.follow_phone), Str.t(R.string.dark), Str.t(R.string.light))[Store.themeMode.coerceIn(0, 2)], onClick = { dialog = "theme" })
             RowDivider()
-            SwitchRow(Icons.Rounded.Calculate, "Disguise as Calculator", "Changes iLock's name and icon on your home screen", checked = Store.disguiseIcon) {
+            RowItem(Icons.Rounded.Language, Str.t(R.string.language), value = Str.name(Str.language()), onClick = { dialog = "language" })
+            RowDivider()
+            SwitchRow(Icons.Rounded.Calculate, Str.t(R.string.disguise_as_calculator), Str.t(R.string.changes_ilocks_name_and_icon_on), checked = Store.disguiseIcon) {
                 Store.disguiseIcon = it
                 MainActivity.applyDisguise(activity, it)
-                Toast.makeText(activity, "Your home screen may take a few seconds to update", Toast.LENGTH_LONG).show()
+                Toast.makeText(activity, Str.t(R.string.your_home_screen_may_take_a), Toast.LENGTH_LONG).show()
             }
         }
         }
 
         if (visible("Privacy")) {
-        SectionTitle("Local data and backup")
+        SectionTitle(Str.t(R.string.local_data_and_backup))
         Panel {
-            RowItem(Icons.Rounded.CloudOff, "Encrypted settings backup", "Save selected preferences to a file", onClick = { dialog = "backup" })
+            RowItem(Icons.Rounded.CloudOff, Str.t(R.string.encrypted_settings_backup), Str.t(R.string.save_selected_preferences_to_a_file), onClick = { dialog = "backup" })
             RowDivider()
-            RowItem(Icons.Rounded.CloudOff, "Restore settings", "Open an encrypted backup; your current code is preserved", onClick = { dialog = "restore" })
+            RowItem(Icons.Rounded.CloudOff, Str.t(R.string.restore_settings), Str.t(R.string.open_an_encrypted_backup_your_current), onClick = { dialog = "restore" })
             RowDivider()
-            RowItem(Icons.Rounded.Timer, "Record retention", "Automatic deletion only when you choose a duration", value = if (Store.retainDays == 0) "Until cleared" else "${Store.retainDays} days", onClick = { dialog = "retention" })
+            RowItem(Icons.Rounded.Timer, Str.t(R.string.record_retention), Str.t(R.string.automatic_deletion_only_when_you_choose), value = if (Store.retainDays == 0) Str.t(R.string.until_cleared) else Str.q(R.plurals.days, Store.retainDays, Store.retainDays), onClick = { dialog = "retention" })
             RowDivider()
-            SwitchRow(Icons.Rounded.Notifications, "Keep notification content", "Optional. Otherwise record only app name and time.", checked = Store.keepNotificationText) { value ->
+            SwitchRow(Icons.Rounded.Notifications, Str.t(R.string.keep_notification_content), Str.t(R.string.optional_otherwise_record_only_app_name), checked = Store.keepNotificationText) { value ->
                 if (value) dialog = "notificationContent" else { Store.keepNotificationText = false; dialog = "redact" }
             }
             RowDivider()
-            RowItem(Icons.Rounded.QueryStats, "Device statistics", "Optional usage and aggregate network totals", onClick = { dialog = "stats" })
+            RowItem(Icons.Rounded.QueryStats, Str.t(R.string.device_statistics), Str.t(R.string.optional_usage_and_aggregate_network_totals), onClick = { dialog = "stats" })
             RowDivider()
-            RowItem(Icons.Rounded.Apps, "Clean unused app entries", "Remove selections for apps no longer installed", onClick = { dialog = "cleanup" })
+            RowItem(Icons.Rounded.Apps, Str.t(R.string.clean_unused_app_entries), Str.t(R.string.remove_selections_for_apps_no_longer), onClick = { dialog = "cleanup" })
             RowDivider()
-            RowItem(Icons.Rounded.Warning, "Reset preferences", "Restore appearance and convenience defaults; keep your code and protected apps", tint = Tone.Amber, onClick = { dialog = "reset" })
+            RowItem(Icons.Rounded.Warning, Str.t(R.string.reset_preferences), Str.t(R.string.restore_appearance_and_convenience_defaults_keep), tint = Tone.Amber, onClick = { dialog = "reset" })
         }
         }
 
         if (visible("Help")) {
-        SectionTitle("More")
+        SectionTitle(Str.t(R.string.more))
         Panel {
-            RowItem(Icons.Rounded.Apps, "Permissions", "Check everything iLock needs is switched on", onClick = onOpenPerms)
+            RowItem(Icons.Rounded.Apps, Str.t(R.string.permissions), Str.t(R.string.check_everything_ilock_needs_is_switched), onClick = onOpenPerms)
             RowDivider()
-            RowItem(Icons.Rounded.Info, "Help and troubleshooting", "Common questions and Android limitations", onClick = { dialog = "faq" })
+            RowItem(Icons.Rounded.Info, Str.t(R.string.help_and_troubleshooting), Str.t(R.string.common_questions_and_android_limitations), onClick = { dialog = "faq" })
             RowDivider()
             RowItem(
-                Icons.Rounded.Notifications, "Notification access", "Needed to mask or hide notifications from locked apps",
-                value = if (listener) "On" else "Off", onClick = { Perms.openNotifListener(activity) },
+                Icons.Rounded.Notifications, Str.t(R.string.notification_access), Str.t(R.string.needed_to_mask_or_hide_notifications),
+                value = if (listener) Str.t(R.string.on) else Str.t(R.string.off), onClick = { Perms.openNotifListener(activity) },
             )
             RowDivider()
-            RowItem(Icons.Rounded.SystemUpdate, "Check for updates", "Opens the iLock page on TorusApps.com in your browser", onClick = {
+            RowItem(Icons.Rounded.SystemUpdate, Str.t(R.string.check_for_updates), Str.t(R.string.opens_the_ilock_page_on_torusapps), onClick = {
                 try {
                     activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UPDATES_URL)))
                 } catch (_: Exception) {
-                    Toast.makeText(activity, "No browser found", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(activity, Str.t(R.string.no_browser_found), Toast.LENGTH_SHORT).show()
                 }
             })
             RowDivider()
-            RowItem(Icons.Rounded.CloudOff, "Private by design", "No internet permission. iLock does not transmit logs or credentials. Settings export is optional and user-selected.")
+            RowItem(Icons.Rounded.CloudOff, Str.t(R.string.private_by_design), Str.t(R.string.no_internet_permission_ilock_does_not))
             RowDivider()
-            RowItem(Icons.Rounded.Info, "iLock", "Version ${BuildConfig.VERSION_NAME} · ${uk.jj.ilock.TorusLinks.DEVELOPER}")
+            RowItem(Icons.Rounded.Info, "iLock", Str.f(R.string.version_developer, BuildConfig.VERSION_NAME))
         }
 
-        SectionTitle("About")
+        SectionTitle(Str.t(R.string.about))
         Panel {
-            RowItem(Icons.Rounded.Language, "Website", uk.jj.ilock.TorusLinks.PAGE.removePrefix("https://"), onClick = { openLink(activity, uk.jj.ilock.TorusLinks.PAGE) })
+            RowItem(Icons.Rounded.Language, Str.t(R.string.website), uk.jj.ilock.TorusLinks.PAGE.removePrefix("https://"), onClick = { openLink(activity, uk.jj.ilock.TorusLinks.PAGE) })
             RowDivider()
-            RowItem(Icons.Rounded.Widgets, "More apps", "torusapps.com", onClick = { openLink(activity, uk.jj.ilock.TorusLinks.HOME) })
+            RowItem(Icons.Rounded.Widgets, Str.t(R.string.more_apps), "torusapps.com", onClick = { openLink(activity, uk.jj.ilock.TorusLinks.HOME) })
             RowDivider()
-            RowItem(Icons.Rounded.PrivacyTip, "Privacy policy", uk.jj.ilock.TorusLinks.PRIVACY.removePrefix("https://"), onClick = { openLink(activity, uk.jj.ilock.TorusLinks.PRIVACY) })
+            RowItem(Icons.Rounded.PrivacyTip, Str.t(R.string.privacy_policy), uk.jj.ilock.TorusLinks.PRIVACY.removePrefix("https://"), onClick = { openLink(activity, uk.jj.ilock.TorusLinks.PRIVACY) })
             RowDivider()
-            RowItem(Icons.Rounded.Email, "Email", uk.jj.ilock.TorusLinks.EMAIL, onClick = { openLink(activity, "mailto:" + uk.jj.ilock.TorusLinks.EMAIL) })
+            RowItem(Icons.Rounded.Email, Str.t(R.string.email), uk.jj.ilock.TorusLinks.EMAIL, onClick = { openLink(activity, "mailto:" + uk.jj.ilock.TorusLinks.EMAIL) })
             RowDivider()
-            RowItem(Icons.Rounded.Info, "Open source (GPL-3.0)", "View source and licence", onClick = { openLink(activity, uk.jj.ilock.TorusLinks.SOURCE) })
+            RowItem(Icons.Rounded.Info, Str.t(R.string.open_source_gpl_3_0), Str.t(R.string.view_source_and_licence), onClick = { openLink(activity, uk.jj.ilock.TorusLinks.SOURCE) })
             RowDivider()
-            RowItem(Icons.Rounded.Info, "Credit", uk.jj.ilock.TorusLinks.CREDIT)
+            RowItem(Icons.Rounded.Info, Str.t(R.string.credit), uk.jj.ilock.TorusLinks.CREDIT)
         }
         }
         Spacer(Modifier.height(28.dp))
@@ -293,7 +298,7 @@ fun SettingsTab(activity: MainActivity, onOpenPerms: () -> Unit, onChangeCode: (
 
     when (dialog) {
         "relock" -> {
-            ChoiceDialog("Relock by default", RELOCK_OPTIONS.map { it.first } + "Custom interval", relockIndex(Store.relockMode, Store.relockDelaySec), onPick = { i ->
+            ChoiceDialog(Str.t(R.string.relock_by_default), RELOCK_OPTIONS.map { Str.t(it.first) } + Str.t(R.string.custom_interval), relockIndex(Store.relockMode, Store.relockDelaySec), onPick = { i ->
                 if (i == RELOCK_OPTIONS.size) dialog = "customRelock"
                 else { Store.relockMode = RELOCK_OPTIONS[i].second; if (RELOCK_OPTIONS[i].third > 0) Store.relockDelaySec = RELOCK_OPTIONS[i].third; Guard.engine.lockAllNow() }
             }, onDismiss = { if (dialog == "relock") dialog = "" })
@@ -301,10 +306,16 @@ fun SettingsTab(activity: MainActivity, onOpenPerms: () -> Unit, onChangeCode: (
         "customRelock" -> CustomDelayDialog(Store.relockDelaySec, onPick = { Store.relockMode = uk.jj.ilock.core.Relock.DELAY; Store.relockDelaySec = it; Guard.engine.lockAllNow() }, onDismiss = { dialog = "" })
         "attempts" -> {
             val options = listOf(1, 2, 3, 5)
-            ChoiceDialog("Wrong tries before a wait", options.map { "$it wrong ${if (it == 1) "try" else "tries"}" }, options.indexOf(Store.attemptThreshold).coerceAtLeast(0), onPick = { Store.attemptThreshold = options[it] }, onDismiss = { dialog = "" })
+            ChoiceDialog(Str.t(R.string.wrong_tries_before_a_wait), options.map { Str.q(R.plurals.wrong_tries, it, it) }, options.indexOf(Store.attemptThreshold).coerceAtLeast(0), onPick = { Store.attemptThreshold = options[it] }, onDismiss = { dialog = "" })
         }
-        "theme" -> ChoiceDialog("Theme", listOf("Follow phone", "Dark", "Light"), Store.themeMode.coerceIn(0, 2), onPick = { Store.themeMode = it }, onDismiss = { dialog = "" })
-        "pause" -> { val options = listOf(1, 5, 15, 30, 60); ChoiceDialog("Pause duration", options.map { "$it min" }, options.indexOf(Store.pauseMinutes).coerceAtLeast(0), onPick = { Store.pauseMinutes = options[it] }, onDismiss = { dialog = "" }) }
+        "theme" -> ChoiceDialog(Str.t(R.string.theme), listOf(Str.t(R.string.follow_phone), Str.t(R.string.dark), Str.t(R.string.light)), Store.themeMode.coerceIn(0, 2), onPick = { Store.themeMode = it }, onDismiss = { dialog = "" })
+        "language" -> {
+            val tags = listOf("") + Str.LANGUAGES
+            ChoiceDialog(Str.t(R.string.language), tags.map { Str.name(it) }, tags.indexOf(Str.language()).coerceAtLeast(0), onPick = { i ->
+                if (tags[i] != Str.language()) { Str.choose(tags[i]); Guard.languageChanged(); activity.recreate() }
+            }, onDismiss = { dialog = "" })
+        }
+        "pause" -> { val options = listOf(1, 5, 15, 30, 60); ChoiceDialog(Str.t(R.string.pause_duration), options.map { Str.f(R.string.minutes, it) }, options.indexOf(Store.pauseMinutes).coerceAtLeast(0), onPick = { Store.pauseMinutes = options[it] }, onDismiss = { dialog = "" }) }
         "lockTheme" -> LockThemeDialog { dialog = "" }
         "diagnostics" -> DiagnosticsDialog(activity) { dialog = "" }
         "privacy" -> PrivacyDialog { dialog = "" }
@@ -312,23 +323,23 @@ fun SettingsTab(activity: MainActivity, onOpenPerms: () -> Unit, onChangeCode: (
         "restore" -> BackupDialog(activity, false) { dialog = "" }
         "stats" -> UsageDialog(activity) { dialog = "" }
         "faq" -> FaqDialog { dialog = "" }
-        "retention" -> { val choices = listOf(0, 7, 30, 90); ChoiceDialog("Record retention", choices.map { if (it == 0) "Keep until cleared" else "Delete older than $it days" }, choices.indexOf(Store.retainDays).coerceAtLeast(0), onPick = { Store.retainDays = choices[it]; uk.jj.ilock.data.EventLog.trim(); uk.jj.ilock.data.NotifLog.trim() }, onDismiss = { dialog = "" }) }
-        "notificationContent" -> ConfirmDialog("Keep notification contents?", "Only enable for your own notifications. The app may store private message text locally until you clear it.", "Enable", onConfirm = { Store.keepNotificationText = true }, onDismiss = { dialog = "" })
-        "redact" -> ConfirmDialog("Remove previously saved content?", "Delete message titles and text from existing notification records, but keep app and time.", "Remove text", onConfirm = { uk.jj.ilock.data.NotifLog.redact() }, onDismiss = { dialog = "" })
-        "cleanup" -> ConfirmDialog("Clean unused selections?", "Only entries Android confirms are no longer installed will be removed.", "Clean", onConfirm = {
+        "retention" -> { val choices = listOf(0, 7, 30, 90); ChoiceDialog(Str.t(R.string.record_retention), choices.map { if (it == 0) Str.t(R.string.keep_until_cleared) else Str.q(R.plurals.delete_older, it, it) }, choices.indexOf(Store.retainDays).coerceAtLeast(0), onPick = { Store.retainDays = choices[it]; uk.jj.ilock.data.EventLog.trim(); uk.jj.ilock.data.NotifLog.trim() }, onDismiss = { dialog = "" }) }
+        "notificationContent" -> ConfirmDialog(Str.t(R.string.keep_notification_contents), Str.t(R.string.only_enable_for_your_own_notifications), Str.t(R.string.enable), onConfirm = { Store.keepNotificationText = true }, onDismiss = { dialog = "" })
+        "redact" -> ConfirmDialog(Str.t(R.string.remove_previously_saved_content), Str.t(R.string.delete_message_titles_and_text_from), Str.t(R.string.remove_text), onConfirm = { uk.jj.ilock.data.NotifLog.redact() }, onDismiss = { dialog = "" })
+        "cleanup" -> ConfirmDialog(Str.t(R.string.clean_unused_selections), Str.t(R.string.only_entries_android_confirms_are_no), Str.t(R.string.clean), onConfirm = {
             fun missing(pkg: String): Boolean = try { activity.packageManager.getApplicationInfo(pkg, 0); false } catch (_: android.content.pm.PackageManager.NameNotFoundException) { true }
             Store.locked = Store.locked.filterNot(::missing).toSet(); Store.quickGroup = Store.quickGroup.filterNot(::missing).toSet(); Store.handoverAllowed = Store.handoverAllowed.filterNot(::missing).toSet()
             Store.rules.keys.toList().filter(::missing).forEach { Store.setRule(it, uk.jj.ilock.data.AppRule()) }
         }, onDismiss = { dialog = "" })
-        "reset" -> ConfirmDialog("Reset preferences?", "Your unlock code, recovery code, protected apps and stored history remain unchanged.", "Reset preferences", onConfirm = {
+        "reset" -> ConfirmDialog(Str.t(R.string.reset_preferences_2), Str.t(R.string.your_unlock_code_recovery_code_protected), Str.t(R.string.reset_preferences), onConfirm = {
             Store.themeMode = 1; Store.lockTheme = 0; Store.smartTheme = true; Store.customColour = 0xFF12305F.toInt(); Store.pauseMinutes = 15; Store.relockMode = uk.jj.ilock.core.Relock.SCREEN_OFF; Store.relockDelaySec = 60; Store.vibrateTouch = true; Store.vibrateWrong = true; Store.secureScreens = true; Store.showUsageStats = false
         }, onDismiss = { dialog = "" })
-        "start" -> TimeDialog("Safe window starts", Store.safeStartMin, onPick = { Store.safeStartMin = it }, onDismiss = { dialog = "" })
-        "end" -> TimeDialog("Safe window ends", Store.safeEndMin, onPick = { Store.safeEndMin = it }, onDismiss = { dialog = "" })
-        "master" -> ConfirmDialog("Turn protection off?", "No app will ask for your code until you turn this back on.", "Turn off", onConfirm = { Store.masterOn = false }, onDismiss = { dialog = "" })
+        "start" -> TimeDialog(Str.t(R.string.safe_window_starts), Store.safeStartMin, onPick = { Store.safeStartMin = it }, onDismiss = { dialog = "" })
+        "end" -> TimeDialog(Str.t(R.string.safe_window_ends), Store.safeEndMin, onPick = { Store.safeEndMin = it }, onDismiss = { dialog = "" })
+        "master" -> ConfirmDialog(Str.t(R.string.turn_protection_off), Str.t(R.string.no_app_will_ask_for_your), Str.t(R.string.turn_off), onConfirm = { Store.masterOn = false }, onDismiss = { dialog = "" })
         "recovery" -> ConfirmDialog(
-            "Make a new recovery code?", "Your old recovery code stops working. You can also set or change the security question on the next screen.",
-            "Continue", onConfirm = { showRecovery = true }, onDismiss = { dialog = "" },
+            Str.t(R.string.make_a_new_recovery_code), Str.t(R.string.your_old_recovery_code_stops_working),
+            Str.t(R.string.t_continue), onConfirm = { showRecovery = true }, onDismiss = { dialog = "" },
         )
     }
 
@@ -344,6 +355,6 @@ private fun openLink(ctx: android.content.Context, url: String) {
     try {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (_: Exception) {
-        Toast.makeText(ctx, if (url.startsWith("mailto:")) "No email app found" else "No browser found", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, if (url.startsWith("mailto:")) Str.t(R.string.no_email_app_found) else Str.t(R.string.no_browser_found), Toast.LENGTH_SHORT).show()
     }
 }

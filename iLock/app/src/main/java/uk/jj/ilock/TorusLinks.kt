@@ -10,7 +10,6 @@ object TorusLinks {
     const val PAGE = "https://torusapps.com/ilock/"
     const val PRIVACY = "https://torusapps.com/privacy/"
     const val EMAIL = "hello@torusapps.com"
-    const val DEVELOPER = "Developed by Jonathan Jackson"
     const val SOURCE = "https://github.com/CustomGPTer/ilock"
     const val CREDIT = "iLock by Jonathan Jackson – torusapps.com. Free software under GPL-3.0."
 }

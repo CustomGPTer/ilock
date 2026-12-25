@@ -23,15 +23,10 @@ android {
         applicationId = "uk.jj.ilock"
         minSdk = 30
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.0.7"
+        versionCode = 9
+        versionName = "1.0.8"
         // Phones and tablets only; leaves out the copies of camera code for PC-style processors.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
-    }
-
-    // iLock is in English, so the libraries' translations of their own few phrases are left out.
-    androidResources {
-        localeFilters += listOf("en")
     }
 
     signingConfigs {

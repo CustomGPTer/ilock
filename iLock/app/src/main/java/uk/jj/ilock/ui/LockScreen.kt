@@ -3,6 +3,9 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.ui
 
+import uk.jj.ilock.Words
+import uk.jj.ilock.Str
+import uk.jj.ilock.R
 import android.content.Context
 import android.view.HapticFeedbackConstants
 import androidx.biometric.BiometricManager
@@ -95,7 +98,7 @@ fun showBiometric(activity: FragmentActivity, title: String, onOk: () -> Unit) {
         })
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
-            .setNegativeButtonText("Use code")
+            .setNegativeButtonText(Str.t(R.string.use_code))
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
             .setConfirmationRequired(false)
             .build()
@@ -132,10 +135,10 @@ fun AppIcon(pkg: String, size: Int, modifier: Modifier = Modifier) {
 }
 
 fun promptFor(type: Int): String = when (type) {
-    CredType.PATTERN -> "Draw your pattern"
-    CredType.KNOCK -> "Tap your knock code"
-    CredType.PASSWORD -> "Enter your password"
-    else -> "Enter your PIN"
+    CredType.PATTERN -> Str.t(R.string.draw_your_pattern)
+    CredType.KNOCK -> Str.t(R.string.tap_your_knock_code)
+    CredType.PASSWORD -> Str.t(R.string.enter_your_password)
+    else -> Str.t(R.string.enter_your_pin)
 }
 
 /**
@@ -207,7 +210,7 @@ fun LockScreen(
             Spacer(Modifier.height(6.dp))
             val locked = remaining > 0
             Text(
-                if (locked) "Too many wrong tries. Try again in ${formatWait(remaining)}" else promptFor(Store.credType),
+                if (locked) Str.f(R.string.too_many_wrong_tries_try_again, formatWait(remaining)) else promptFor(Store.credType),
                 color = if (locked) Tone.Amber else Color.White.copy(alpha = 0.7f),
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
@@ -222,12 +225,12 @@ fun LockScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            TextButton(onClick = onForgot) { Text("Forgot code?", color = Color.White.copy(alpha = 0.7f)) }
+            TextButton(onClick = onForgot) { Text(Str.t(R.string.forgot_code), color = Color.White.copy(alpha = 0.7f)) }
             if (biometric) {
                 Box(
                     Modifier.size(52.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f)).clickable(onClick = onBiometric),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.Fingerprint, "Use fingerprint or face", tint = Color.White, modifier = Modifier.size(30.dp)) }
+                ) { Icon(Icons.Rounded.Fingerprint, Str.t(R.string.use_fingerprint_or_face), tint = Color.White, modifier = Modifier.size(30.dp)) }
             } else Spacer(Modifier.width(52.dp))
         }
     }
@@ -263,10 +266,10 @@ fun RecoveryPanel(onBack: () -> Unit, onRecovered: () -> Unit, onFailed: (Auth.F
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(40.dp))
-        Text("Forgot your code?", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(Str.t(R.string.forgot_your_code), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Prove it is you, then choose a new code.",
+            Str.t(R.string.prove_it_is_you_then_choose),
             color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))
@@ -277,13 +280,13 @@ fun RecoveryPanel(onBack: () -> Unit, onRecovered: () -> Unit, onFailed: (Auth.F
                     selectedContainerColor = Tone.Blue,
                     selectedLabelColor = Color.White,
                 )
-                FilterChip(!useQuestion, { useQuestion = false; text = ""; message = "" }, { Text("Recovery code") }, colors = chip)
-                FilterChip(useQuestion, { useQuestion = true; text = ""; message = "" }, { Text("Security question") }, colors = chip)
+                FilterChip(!useQuestion, { useQuestion = false; text = ""; message = "" }, { Text(Str.t(R.string.recovery_code)) }, colors = chip)
+                FilterChip(useQuestion, { useQuestion = true; text = ""; message = "" }, { Text(Str.t(R.string.security_question)) }, colors = chip)
             }
             Spacer(Modifier.height(20.dp))
         }
         Text(
-            if (useQuestion) Store.secQuestion else "Enter the 12-character recovery code you saved at setup.",
+            if (useQuestion) Words.question(Store.secQuestion) else Str.t(R.string.enter_the_12_character_recovery_code),
             color = Color.White, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
@@ -291,7 +294,7 @@ fun RecoveryPanel(onBack: () -> Unit, onRecovered: () -> Unit, onFailed: (Auth.F
             value = text,
             onValueChange = { text = it.take(80); message = "" },
             singleLine = true,
-            placeholder = { Text(if (useQuestion) "Your answer" else "XXXX-XXXX-XXXX") },
+            placeholder = { Text(if (useQuestion) Str.t(R.string.your_answer) else "XXXX-XXXX-XXXX") },
             keyboardOptions = KeyboardOptions(
                 capitalization = if (useQuestion) KeyboardCapitalization.None else KeyboardCapitalization.Characters,
                 autoCorrectEnabled = false,
@@ -310,7 +313,7 @@ fun RecoveryPanel(onBack: () -> Unit, onRecovered: () -> Unit, onFailed: (Auth.F
         Spacer(Modifier.height(10.dp))
         val wait = remaining > 0
         Text(
-            if (wait) "Too many wrong tries. Try again in ${formatWait(remaining)}" else message,
+            if (wait) Str.f(R.string.too_many_wrong_tries_try_again, formatWait(remaining)) else message,
             color = Tone.Amber, fontSize = 14.sp, modifier = Modifier.height(22.dp),
         )
         Spacer(Modifier.height(10.dp))
@@ -324,7 +327,7 @@ fun RecoveryPanel(onBack: () -> Unit, onRecovered: () -> Unit, onFailed: (Auth.F
                         onRecovered()
                     } else {
                         onFailed(Auth.onFail())
-                        message = "That does not match."
+                        message = Str.t(R.string.that_does_not_match)
                         remaining = Auth.lockoutRemainingMs()
                     }
                     busy = false
@@ -333,9 +336,9 @@ fun RecoveryPanel(onBack: () -> Unit, onRecovered: () -> Unit, onFailed: (Auth.F
             enabled = !busy && !wait && text.isNotBlank(),
             colors = ButtonDefaults.buttonColors(containerColor = Tone.Blue, contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) { Text("Verify") }
+        ) { Text(Str.t(R.string.verify)) }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onBack) { Text("Back", color = Color.White.copy(alpha = 0.8f)) }
+        TextButton(onClick = onBack) { Text(Str.t(R.string.back), color = Color.White.copy(alpha = 0.8f)) }
     }
 }
 
@@ -347,13 +350,13 @@ fun FakeCrash(label: String, onClose: () -> Unit, onReveal: () -> Unit) {
             Modifier.padding(horizontal = 28.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF252A33)).padding(24.dp),
         ) {
             Text(
-                "$label keeps stopping",
+                Str.f(R.string.keeps_stopping, label),
                 color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.combinedClickable(onClick = {}, onLongClick = onReveal),
             )
             Spacer(Modifier.height(20.dp))
-            Text("App info", color = Color.White.copy(alpha = 0.9f), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClose).padding(vertical = 12.dp))
-            Text("Close app", color = Color.White.copy(alpha = 0.9f), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClose).padding(vertical = 12.dp))
+            Text(Str.t(R.string.app_info), color = Color.White.copy(alpha = 0.9f), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClose).padding(vertical = 12.dp))
+            Text(Str.t(R.string.close_app), color = Color.White.copy(alpha = 0.9f), fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onClose).padding(vertical = 12.dp))
         }
     }
 }

@@ -48,6 +48,7 @@ iLock puts a PIN, a pattern or your fingerprint in front of the apps you choose.
 - **Hand-over mode:** Passing your phone to someone? One switch locks everything except the apps you allow.
 - **Private notifications:** For a locked app, show that something arrived but hide who and what, or hide it altogether and read it in iLock.
 - **Pause and safe hours:** A 15-minute pause, and a time window with no locks, such as overnight at home.
+- **Eight languages:** English, French, Spanish, German, Portuguese (Brazil), Russian, Hindi and Simplified Chinese. It follows your phone, or pick one in Settings > Language.
 
 ### Protection
 

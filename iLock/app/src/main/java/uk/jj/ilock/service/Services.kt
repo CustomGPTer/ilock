@@ -3,6 +3,7 @@
 // Forks must keep the torusapps.com credit. See NOTICE.
 package uk.jj.ilock.service
 
+import uk.jj.ilock.Str
 import android.accessibilityservice.AccessibilityService
 import android.app.Notification
 import android.app.NotificationManager
@@ -81,6 +82,16 @@ class WatchService : Service() {
     companion object {
         @Volatile var running = false
             private set
+
+        fun notification(ctx: Context): Notification {
+            val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            return NotificationCompat.Builder(ctx, Guard.CH_STATUS)
+                .setSmallIcon(R.drawable.ic_lock_small)
+                .setContentTitle(Str.t(R.string.ilock_is_protecting_your_apps))
+                .setOngoing(true)
+                .setContentIntent(open)
+                .build()
+        }
     }
     private lateinit var thread: HandlerThread
     private lateinit var handler: Handler
@@ -103,13 +114,7 @@ class WatchService : Service() {
     override fun onCreate() {
         super.onCreate()
         Guard.init(this)
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val n: Notification = NotificationCompat.Builder(this, Guard.CH_STATUS)
-            .setSmallIcon(R.drawable.ic_lock_small)
-            .setContentTitle("iLock is protecting your apps")
-            .setOngoing(true)
-            .setContentIntent(open)
-            .build()
+        val n: Notification = notification(this)
         try {
             if (Build.VERSION.SDK_INT >= 34) {
                 ServiceCompat.startForeground(this, 1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -197,7 +202,7 @@ class NotifGuardService : NotificationListenerService() {
         val masked = NotificationCompat.Builder(this, Guard.CH_MASKED)
             .setSmallIcon(R.drawable.ic_lock_small)
             .setContentTitle(AppRepo.label(this, pkg))
-            .setContentText("New notification. Unlock to read it.")
+            .setContentText(Str.t(R.string.new_notification_unlock_to_read_it))
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(pi)
